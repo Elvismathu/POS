@@ -1,0 +1,379 @@
+/* ========================================
+   POS Color Palettes
+   Original + 8 New Custom Variations
+   ======================================== */
+
+/* ===========================================
+   PALETTE 1: MEDICAL GREEN (Default/Original)
+   =========================================== */
+[data-palette="medical-green"] {
+    --primary: #5cb85c;           /* Green */
+    --primary-dark: #449d44;
+    --primary-light: #6ec76e;
+    --secondary: #5bc0de;         /* Light Blue */
+    --secondary-dark: #46b8da;
+    --accent: #f0ad4e;            /* Orange */
+    --accent-dark: #ec971f;
+    --danger: #d9534f;
+    --danger-dark: #c9302c;
+    --success: #5cb85c;
+    --warning: #f0ad4e;
+    --info: #5bc0de;
+    --bg-main: #f5f5f5;
+    --bg-card: #ffffff;
+    --text-primary: #000000;
+    --text-secondary: #000000;
+    --border: #dddddd;
+}
+
+/* ===========================================
+   PALETTE 2: PINK ROSE & CITRON
+   =========================================== */
+[data-palette="pinkrose-citron"] {
+    --primary: #EC5578;           /* Pink Rose */
+    --primary-dark: #D84567;
+    --primary-light: #F07691;
+    --secondary: #9FA91F;         /* Citron */
+    --secondary-dark: #8A941A;
+    --accent: #3D0C02;            /* Black Bean */
+    --accent-dark: #2B0801;
+    --danger: #c9302c;
+    --danger-dark: #ac2925;
+    --success: #9FA91F;
+    --warning: #EC5578;
+    --info: #EC5578;
+    --bg-main: #FFF5F7;
+    --bg-card: #ffffff;
+    --text-primary: #000000;
+    --text-secondary: #000000;
+    --border: #F5D5DD;
+}
+
+/* ===========================================
+   PALETTE 3: MOSS & MUSTARD
+   =========================================== */
+[data-palette="moss-mustard"] {
+    --primary: #606E4F;           /* Moss */
+    --primary-dark: #4F5C40;
+    --primary-light: #7A8B68;
+    --secondary: #FFDB58;         /* Mustard */
+    --secondary-dark: #E6C44F;
+    --accent: #F0EAD6;            /* Eggshell */
+    --accent-dark: #D9D3BF;
+    --danger: #c9302c;
+    --danger-dark: #ac2925;
+    --success: #606E4F;
+    --warning: #FFDB58;
+    --info: #7A8B68;
+    --bg-main: #F5F3EB;
+    --bg-card: #ffffff;
+    --text-primary: #000000;
+    --text-secondary: #000000;
+    --border: #D9D3BF;
+}
+
+/* ===========================================
+   PALETTE 4: ORANGE & JET
+   =========================================== */
+[data-palette="orange-jet"] {
+    --primary: #FF8C00;           /* Orange */
+    --primary-dark: #E67E00;
+    --primary-light: #FFA233;
+    --secondary: #343434;         /* Jet */
+    --secondary-dark: #1F1F1F;
+    --accent: #3AA8C1;            /* Moonstone */
+    --accent-dark: #2E8A9E;
+    --danger: #c9302c;
+    --danger-dark: #ac2925;
+    --success: #3AA8C1;
+    --warning: #FF8C00;
+    --info: #3AA8C1;
+    --bg-main: #FFF7F0;
+    --bg-card: #ffffff;
+    --text-primary: #000000;
+    --text-secondary: #000000;
+    --border: #FFD9B3;
+}
+
+/* ===========================================
+   PALETTE 5: PERSIAN ORANGE & PLATINUM
+   =========================================== */
+[data-palette="persian-orange"] {
+    --primary: #D99058;           /* Persian Orange */
+    --primary-dark: #C5804E;
+    --primary-light: #E5A877;
+    --secondary: #E5E4E2;         /* Platinum */
+    --secondary-dark: #CFCECC;
+    --accent: #4A5D23;            /* Dark Moss */
+    --accent-dark: #3A4B1B;
+    --danger: #c9302c;
+    --danger-dark: #ac2925;
+    --success: #4A5D23;
+    --warning: #D99058;
+    --info: #8B9A7D;
+    --bg-main: #FBF6F2;
+    --bg-card: #ffffff;
+    --text-primary: #000000;
+    --text-secondary: #000000;
+    --border: #E5E4E2;
+}
+
+/* ===========================================
+   PALETTE 6: ROYAL BLUE & POWDER BLUE
+   =========================================== */
+[data-palette="royal-blue"] {
+    --primary: #4169E1;           /* Royal Blue */
+    --primary-dark: #365FCB;
+    --primary-light: #6586EC;
+    --secondary: #B0E0E6;         /* Powder Blue */
+    --secondary-dark: #9CCCD3;
+    --accent: #E3DAC9;            /* Bone */
+    --accent-dark: #CCC3B2;
+    --danger: #c9302c;
+    --danger-dark: #ac2925;
+    --success: #4169E1;
+    --warning: #6586EC;
+    --info: #B0E0E6;
+    --bg-main: #F0F6FF;
+    --bg-card: #ffffff;
+    --text-primary: #000000;
+    --text-secondary: #000000;
+    --border: #D4E7F5;
+}
+
+/* ===========================================
+   PALETTE 7: LAKE BLUE & FLAME
+   =========================================== */
+[data-palette="lakeblue-flame"] {
+    --primary: #007BA7;           /* Lake Blue */
+    --primary-dark: #006B92;
+    --primary-light: #1A91BD;
+    --secondary: #E25822;         /* Flame */
+    --secondary-dark: #CC4E1E;
+    --accent: #F4C430;            /* Saffron */
+    --accent-dark: #DAB02B;
+    --danger: #E25822;
+    --danger-dark: #CC4E1E;
+    --success: #007BA7;
+    --warning: #F4C430;
+    --info: #1A91BD;
+    --bg-main: #F0F9FF;
+    --bg-card: #ffffff;
+    --text-primary: #000000;
+    --text-secondary: #000000;
+    --border: #B3D9E9;
+}
+
+/* ===========================================
+   PALETTE 8: OLIVE & ECRU
+   =========================================== */
+[data-palette="olive-ecru"] {
+    --primary: #808000;           /* Olive */
+    --primary-dark: #6B6B00;
+    --primary-light: #9A9A1A;
+    --secondary: #C2B280;         /* Ecru */
+    --secondary-dark: #ADA070;
+    --accent: #F7E7CE;            /* Champagne */
+    --accent-dark: #E0D0B7;
+    --danger: #c9302c;
+    --danger-dark: #ac2925;
+    --success: #808000;
+    --warning: #C2B280;
+    --info: #9A9A1A;
+    --bg-main: #F9F7F0;
+    --bg-card: #ffffff;
+    --text-primary: #000000;
+    --text-secondary: #000000;
+    --border: #E0D0B7;
+}
+
+/* ===========================================
+   PALETTE 9: BLACK OLIVE & PEARL
+   =========================================== */
+[data-palette="blackolive-pearl"] {
+    --primary: #3B3C36;           /* Black Olive */
+    --primary-dark: #2A2B27;
+    --primary-light: #535449;
+    --secondary: #EAE0C8;         /* Pearl */
+    --secondary-dark: #D4CAB2;
+    --accent: #C8A2C8;            /* Lilac */
+    --accent-dark: #B490B4;
+    --danger: #c9302c;
+    --danger-dark: #ac2925;
+    --success: #7A8B68;
+    --warning: #C8A2C8;
+    --info: #535449;
+    --bg-main: #F5F2EB;
+    --bg-card: #ffffff;
+    --text-primary: #000000;
+    --text-secondary: #000000;
+    --border: #D4CAB2;
+}
+
+/* ===========================================
+   Apply palette colors to elements
+   =========================================== */
+
+/* Buttons */
+.btn-success,
+.btn.btn-success {
+    background-color: var(--primary) !important;
+    border-color: var(--primary-dark) !important;
+}
+
+.btn-success:hover {
+    background-color: var(--primary-dark) !important;
+}
+
+.btn-info,
+.btn.btn-info {
+    background-color: var(--secondary) !important;
+    border-color: var(--secondary-dark) !important;
+}
+
+.btn-info:hover {
+    background-color: var(--secondary-dark) !important;
+}
+
+.btn-warning,
+.btn.btn-warning {
+    background-color: var(--accent) !important;
+    border-color: var(--accent-dark) !important;
+}
+
+.btn-warning:hover {
+    background-color: var(--accent-dark) !important;
+}
+
+.btn-danger,
+.btn.btn-danger {
+    background-color: var(--danger) !important;
+    border-color: var(--danger-dark) !important;
+}
+
+.btn-danger:hover {
+    background-color: var(--danger-dark) !important;
+}
+
+/* Backgrounds */
+.bg-success {
+    background-color: var(--primary) !important;
+}
+
+.bg-info {
+    background-color: var(--info) !important;
+}
+
+.bg-warning {
+    background-color: var(--warning) !important;
+}
+
+.bg-danger {
+    background-color: var(--danger) !important;
+}
+
+/* Text colors */
+.text-success {
+    color: var(--success) !important;
+}
+
+.text-info {
+    color: var(--info) !important;
+}
+
+.text-warning {
+    color: var(--warning) !important;
+}
+
+.text-danger {
+    color: var(--danger) !important;
+}
+
+/* Badges and labels */
+.badge-success,
+.label-success {
+    background-color: var(--success) !important;
+}
+
+.badge-info,
+.label-info {
+    background-color: var(--info) !important;
+}
+
+.badge-warning,
+.label-warning {
+    background-color: var(--warning) !important;
+}
+
+.badge-danger,
+.label-danger {
+    background-color: var(--danger) !important;
+}
+
+/* Alerts */
+.alert-success {
+    background-color: var(--success) !important;
+    border-color: var(--success) !important;
+}
+
+.alert-info {
+    background-color: var(--info) !important;
+    border-color: var(--info) !important;
+}
+
+.alert-warning {
+    background-color: var(--warning) !important;
+    border-color: var(--warning) !important;
+}
+
+.alert-danger {
+    background-color: var(--danger) !important;
+    border-color: var(--danger) !important;
+}
+
+/* Panels */
+.panel-success > .panel-heading {
+    background-color: var(--success) !important;
+    border-color: var(--success) !important;
+}
+
+.panel-info > .panel-heading {
+    background-color: var(--info) !important;
+    border-color: var(--info) !important;
+}
+
+.panel-warning > .panel-heading {
+    background-color: var(--warning) !important;
+    border-color: var(--warning) !important;
+}
+
+.panel-danger > .panel-heading {
+    background-color: var(--danger) !important;
+    border-color: var(--danger) !important;
+}
+
+/* Links */
+a {
+    color: var(--primary);
+}
+
+a:hover {
+    color: var(--primary-dark);
+}
+
+/* Progress bars */
+.progress-bar-success {
+    background-color: var(--success) !important;
+}
+
+.progress-bar-info {
+    background-color: var(--info) !important;
+}
+
+.progress-bar-warning {
+    background-color: var(--warning) !important;
+}
+
+.progress-bar-danger {
+    background-color: var(--danger) !important;
+}

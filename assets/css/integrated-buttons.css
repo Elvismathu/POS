@@ -1,0 +1,152 @@
+/* ========================================
+   Integrated Theme & Palette Button Styles
+   ======================================== */
+
+/* Theme Toggle Button Icon Animation */
+#theme-toggle-btn {
+    position: relative;
+    overflow: hidden;
+}
+
+#theme-icon {
+    transition: transform 0.3s ease, opacity 0.3s ease;
+    display: inline-block;
+}
+
+/* Rotate icon on theme change */
+#theme-toggle-btn:active #theme-icon {
+    transform: rotate(180deg);
+}
+
+/* Icon colors based on theme */
+[data-theme="light"] #theme-icon {
+    color: #ffffff;
+}
+
+[data-theme="dark"] #theme-icon {
+    color: #ffd700; /* Gold color for sun icon */
+}
+
+/* Hover effects */
+#theme-toggle-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+}
+
+#palette-selector-btn-main:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+}
+
+/* Button transitions */
+#theme-toggle-btn,
+#palette-selector-btn-main {
+    transition: all 0.3s ease;
+}
+
+/* Active state */
+#theme-toggle-btn:active,
+#palette-selector-btn-main:active {
+    transform: translateY(0);
+}
+
+/* Pulse animation for theme button when dark mode is active */
+[data-theme="dark"] #theme-toggle-btn {
+    animation: subtle-pulse 3s ease-in-out infinite;
+}
+
+@keyframes subtle-pulse {
+    0%, 100% {
+        box-shadow: 0 0 0 0 rgba(255, 215, 0, 0);
+    }
+    50% {
+        box-shadow: 0 0 10px 2px rgba(255, 215, 0, 0.3);
+    }
+}
+
+/* Palette button icon */
+#palette-selector-btn-main i {
+    font-size: 16px;
+}
+
+/* Remove old floating button styles if they exist */
+.theme-toggle-container {
+    display: none !important;
+}
+
+/* Ensure buttons work well in dark mode */
+[data-theme="dark"] #theme-toggle-btn,
+[data-theme="dark"] #palette-selector-btn-main {
+    background-color: var(--primary) !important;
+    border-color: var(--primary) !important;
+    color: #1a1a1a !important;
+}
+
+[data-theme="dark"] #theme-toggle-btn:hover,
+[data-theme="dark"] #palette-selector-btn-main:hover {
+    background-color: var(--primary-light) !important;
+    box-shadow: 0 0 15px var(--primary);
+}
+
+/* Mobile responsiveness */
+@media (max-width: 768px) {
+    #theme-toggle-btn,
+    #palette-selector-btn-main {
+        min-width: 40px;
+        padding: 8px 12px;
+    }
+    
+    #theme-icon,
+    #palette-selector-btn-main i {
+        font-size: 14px;
+    }
+}
+
+/* Tooltip enhancements */
+#theme-toggle-btn[title]:hover::after,
+#palette-selector-btn-main[title]:hover::after {
+    content: attr(title);
+    position: absolute;
+    bottom: -30px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(0,0,0,0.8);
+    color: white;
+    padding: 4px 8px;
+    border-radius: 4px;
+    font-size: 12px;
+    white-space: nowrap;
+    z-index: 1000;
+    pointer-events: none;
+}
+
+/* Icon specific styling */
+.fa-palette {
+    background: linear-gradient(45deg, 
+        #ff6b6b 0%, 
+        #4ecdc4 25%, 
+        #45b7d1 50%, 
+        #96ceb4 75%, 
+        #ffeaa7 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+/* Override for dark mode palette icon */
+[data-theme="dark"] .fa-palette {
+    -webkit-text-fill-color: #1a1a1a;
+    background: white;
+}
+
+/* Light mode palette icon stays colorful */
+[data-theme="light"] .fa-palette {
+    /* Keep gradient */
+}
+
+/* Make sure icons are visible */
+#theme-toggle-btn i,
+#palette-selector-btn-main i {
+    font-style: normal;
+    line-height: 1;
+}

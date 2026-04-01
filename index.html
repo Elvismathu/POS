@@ -1,0 +1,1271 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <meta charset="UTF-8">
+    <title>POS</title>
+    <link href="assets/dist/css/bundle.min.css" rel="stylesheet" type="text/css" />
+    <link href="assets/css/color-palettes.css" rel="stylesheet" type="text/css" />
+    <link href="assets/css/integrated-buttons.css" rel="stylesheet" type="text/css" />
+    <link href="assets/css/black-text-override.css" rel="stylesheet" type="text/css" />
+</head>
+
+<body>
+    <div class="splash loading">
+        <span style="font-size:28px;font-weight:900;letter-spacing:4px;color:#5cb85c;">POS<span style="font-size:12px;vertical-align:super;">●</span></span>
+        <h1 class="pull-right pt-3"><i class="fa fa-spinner fa-spin"></i> Please wait...</h1>
+    </div>
+    <div id="login">
+
+        <!-- Background: tiled medical cross SVG pattern + dark radial overlay -->
+        <div class="pos-bg"><div class="pos-bg-overlay"></div></div>
+
+        <!-- Glassmorphism login card -->
+        <div class="pos-glass-card">
+
+            <!-- Brand -->
+            <div class="pos-brand">
+                <div class="pos-cross-badge">
+                    <svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <rect x="15" y="4"  width="10" height="32" rx="3.5" fill="#4ade80"/>
+                        <rect x="4"  y="15" width="32" height="10" rx="3.5" fill="#4ade80"/>
+                    </svg>
+                </div>
+                <div class="pos-wordmark">POS<span class="pos-dot">&#9679;</span></div>
+                <div class="pos-tagline">Pharmacy Point of Sale</div>
+            </div>
+
+            <!-- Error banner (inline, no popup) -->
+            <div class="pos-error" id="pos-error-banner">
+                <i class="fa fa-exclamation-circle"></i>
+                <span id="pos-error-text">Incorrect username or password.</span>
+            </div>
+
+            <!-- Form -->
+            <form id="account" class="pos-form" autocomplete="off">
+
+                <!-- Username -->
+                <div class="pos-field">
+                    <span class="pos-field-icon">
+                        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" width="17" height="17">
+                            <circle cx="12" cy="8" r="4" stroke="currentColor" stroke-width="1.8"/>
+                            <path d="M4 20c0-4 3.6-7 8-7s8 3 8 7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+                        </svg>
+                    </span>
+                    <input type="text" name="username" placeholder="Username"
+                           class="pos-input" id="pos-username" autocomplete="username"/>
+                </div>
+
+                <!-- Password -->
+                <div class="pos-field">
+                    <span class="pos-field-icon">
+                        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" width="17" height="17">
+                            <rect x="5" y="11" width="14" height="10" rx="2" stroke="currentColor" stroke-width="1.8"/>
+                            <path d="M8 11V7a4 4 0 1 1 8 0v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+                        </svg>
+                    </span>
+                    <input type="password" name="password" placeholder="Password"
+                           class="pos-input" id="pos-password" autocomplete="current-password"/>
+                    <button type="button" class="pos-eye" id="pos-eye-btn" tabindex="-1">
+                        <i class="fa fa-eye-slash" id="pos-eye-icon"></i>
+                    </button>
+                </div>
+
+                <button type="submit" class="pos-submit" id="pos-submit-btn">
+                    <span class="pos-submit-label">Sign In</span>
+                    <i class="fa fa-arrow-right pos-btn-arrow"></i>
+                </button>
+            </form>
+
+
+        </div>
+        <!-- Full-screen transition overlay (hides reload stutter) -->
+        <div id="pos-transition-overlay">
+            <div class="pos-transition-inner">
+                <div class="pos-loader-cross">
+                    <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <rect class="ptc-bar ptc-v" x="18" y="4"  width="12" height="40" rx="4" fill="#4ade80"/>
+                        <rect class="ptc-bar ptc-h" x="4"  y="18" width="40" height="12" rx="4" fill="#4ade80"/>
+                    </svg>
+                </div>
+                <div class="pos-loader-text">Loading&hellip;</div>
+            </div>
+        </div>
+    </div>
+
+    <style>
+    /* ══ LOGIN ═══════════════════════════════════════════════════════════════ */
+
+    #login {
+        position: fixed; inset: 0;
+        display: flex; align-items: center; justify-content: center;
+        z-index: 9999; overflow: hidden;
+    }
+
+    /* ── Medical cross tiled background ─────────────────────────────────── */
+    .pos-bg {
+        position: absolute; inset: 0;
+        background-color: #0a1f12;
+        /* Inline SVG cross tile: 80×80, subtle green crosses */
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80' viewBox='0 0 80 80'%3E%3Crect x='31' y='14' width='18' height='52' rx='5' fill='%2322c55e' fill-opacity='0.11'/%3E%3Crect x='14' y='31' width='52' height='18' rx='5' fill='%2322c55e' fill-opacity='0.11'/%3E%3C/svg%3E");
+        background-size: 80px 80px;
+    }
+    /* Radial overlay: darkens edges, lighter in centre behind the card */
+    .pos-bg-overlay {
+        position: absolute; inset: 0;
+        background:
+            radial-gradient(ellipse 65% 65% at 50% 50%,
+                rgba(10, 50, 22, 0.45) 0%,
+                rgba(6,  28, 13, 0.80) 55%,
+                rgba(3,  14,  7, 0.96) 100%);
+    }
+
+    /* ── Glass card ─────────────────────────────────────────────────────── */
+    .pos-glass-card {
+        position: relative; z-index: 10;
+        width: 400px;
+        /* Glass: semi-transparent warm-white tinted with a touch of green */
+        background: rgba(230, 245, 235, 0.11);
+        backdrop-filter: blur(26px) saturate(1.6) brightness(1.1);
+        -webkit-backdrop-filter: blur(26px) saturate(1.6) brightness(1.1);
+        border-radius: 20px;
+        border-top:    1px solid rgba(255, 255, 255, 0.26);
+        border-left:   1px solid rgba(255, 255, 255, 0.18);
+        border-right:  1px solid rgba(74, 222, 128, 0.14);
+        border-bottom: 1px solid rgba(74, 222, 128, 0.10);
+        padding: 44px 40px 36px;
+        box-shadow:
+            0 2px  2px  rgba(0,0,0,.08),
+            0 8px  20px rgba(0,0,0,.25),
+            0 20px 60px rgba(0,0,0,.40),
+            inset 0 1px 0 rgba(255,255,255,.20),
+            inset 0 0 40px rgba(74,222,128,.02);
+        animation: glassIn .5s cubic-bezier(.16,1,.3,1) both;
+    }
+    @keyframes glassIn {
+        from { opacity:0; transform:translateY(28px) scale(.97); }
+        to   { opacity:1; transform:translateY(0) scale(1); }
+    }
+
+    /* ── Brand ──────────────────────────────────────────────────────────── */
+    .pos-brand { text-align:center; margin-bottom:28px; }
+
+    .pos-cross-badge {
+        width:58px; height:58px; border-radius:16px;
+        background: rgba(74,222,128,.10);
+        border: 1px solid rgba(74,222,128,.28);
+        display:flex; align-items:center; justify-content:center;
+        margin: 0 auto 14px;
+        box-shadow: 0 0 22px rgba(74,222,128,.16), inset 0 1px 0 rgba(255,255,255,.10);
+    }
+    .pos-cross-badge svg { width:32px; height:32px; }
+
+    .pos-wordmark {
+        font-size:36px; font-weight:900; letter-spacing:5px;
+        color:#f0fdf4; line-height:1;
+        text-shadow: 0 0 28px rgba(74,222,128,.30);
+    }
+    .pos-dot {
+        color:#4ade80; font-size:13px;
+        vertical-align:super; margin-left:1px;
+        display:inline-block;
+        text-shadow: 0 0 10px rgba(74,222,128,.85);
+        animation: blink-dot 2.6s ease-in-out infinite;
+    }
+    @keyframes blink-dot {
+        0%,100% { opacity:1; }
+        46%,54% { opacity:.12; }
+    }
+    .pos-tagline {
+        color:rgba(240,253,244,.40); font-size:11px;
+        letter-spacing:2.5px; text-transform:uppercase; margin-top:6px;
+    }
+
+    /* ── Error banner ───────────────────────────────────────────────────── */
+    .pos-error {
+        display:none; align-items:center; gap:9px;
+        background:rgba(220,53,69,.15);
+        border:1px solid rgba(220,53,69,.36);
+        border-radius:10px; padding:10px 14px;
+        margin-bottom:14px;
+        color:#fca5a5; font-size:13px;
+    }
+    .pos-error.visible { display:flex; animation:shakeErr .4s ease; }
+    @keyframes shakeErr {
+        0%,100% { transform:translateX(0); }
+        20%     { transform:translateX(-7px); }
+        40%     { transform:translateX(7px); }
+        60%     { transform:translateX(-4px); }
+        80%     { transform:translateX(4px); }
+    }
+
+    /* ── Fields ─────────────────────────────────────────────────────────── */
+    .pos-form { display:flex; flex-direction:column; gap:13px; }
+    .pos-field { position:relative; }
+
+    .pos-field-icon {
+        position:absolute; left:13px; top:50%; transform:translateY(-50%);
+        color:rgba(255,255,255,.32); pointer-events:none;
+        display:flex; align-items:center; justify-content:center;
+        transition:color .2s;
+    }
+    .pos-field:focus-within .pos-field-icon { color:#4ade80; }
+
+    .pos-input {
+        width:100%; padding:13px 44px;
+        background:rgba(255,255,255,.07);
+        border:1.5px solid rgba(255,255,255,.12);
+        border-radius:11px; color:#f0fdf4; font-size:14px;
+        outline:none; box-sizing:border-box;
+        caret-color:#4ade80;
+        transition:border-color .2s, background .2s, box-shadow .2s;
+    }
+    .pos-input::placeholder { color:rgba(255,255,255,.26); }
+    .pos-input:focus {
+        border-color:rgba(74,222,128,.55);
+        background:rgba(74,222,128,.06);
+        box-shadow:0 0 0 3px rgba(74,222,128,.10);
+    }
+    .pos-input.pos-input-error {
+        border-color:rgba(220,53,69,.55) !important;
+        box-shadow:0 0 0 3px rgba(220,53,69,.09) !important;
+    }
+
+    /* eye toggle */
+    .pos-eye {
+        position:absolute; right:12px; top:50%; transform:translateY(-50%);
+        background:none; border:none; cursor:pointer; padding:4px;
+        color:rgba(255,255,255,.25); font-size:13px;
+        transition:color .2s;
+    }
+    .pos-eye:hover { color:rgba(255,255,255,.65); }
+
+    /* ── Submit button ──────────────────────────────────────────────────── */
+    .pos-submit {
+        margin-top:6px; width:100%; padding:13px 20px;
+        background:linear-gradient(135deg, #22c55e 0%, #16a34a 100%);
+        border:none; border-radius:11px;
+        color:#fff; font-size:15px; font-weight:700;
+        cursor:pointer; letter-spacing:.5px;
+        display:flex; align-items:center; justify-content:center; gap:10px;
+        transition:opacity .2s, transform .15s, box-shadow .2s;
+        box-shadow:0 4px 20px rgba(34,197,94,.28),
+                   inset 0 1px 0 rgba(255,255,255,.18);
+    }
+    .pos-submit:hover:not(:disabled) {
+        opacity:.91; transform:translateY(-1px);
+        box-shadow:0 8px 28px rgba(34,197,94,.42),
+                   inset 0 1px 0 rgba(255,255,255,.18);
+    }
+    .pos-submit:active  { transform:translateY(0); }
+    .pos-submit:disabled { opacity:.55; cursor:not-allowed; }
+    .pos-btn-arrow { transition:transform .2s; }
+    .pos-submit:hover:not(:disabled) .pos-btn-arrow { transform:translateX(5px); }
+
+
+
+    /* ── Sign-in transition overlay ─────────────────────────────────────── */
+    #pos-transition-overlay {
+        position: fixed; inset: 0; z-index: 99999;
+        background: #0a1f12;
+        display: flex; align-items: center; justify-content: center;
+        opacity: 0; pointer-events: none;
+        transition: opacity .35s ease;
+    }
+    #pos-transition-overlay.pos-overlay-in {
+        opacity: 1; pointer-events: all;
+    }
+    .pos-transition-inner { text-align: center; }
+    .pos-loader-cross {
+        width: 64px; height: 64px; margin: 0 auto 18px;
+        animation: cross-pulse 1.1s ease-in-out infinite;
+    }
+    .pos-loader-cross svg { width: 64px; height: 64px; }
+    .ptc-v { transform-origin: 24px 24px; animation: bar-v 1.1s ease-in-out infinite; }
+    .ptc-h { transform-origin: 24px 24px; animation: bar-h 1.1s ease-in-out infinite; }
+    @keyframes bar-v {
+        0%,100% { opacity:.4; transform: scaleY(.7); }
+        50%     { opacity:1;  transform: scaleY(1); }
+    }
+    @keyframes bar-h {
+        0%,100% { opacity:1;  transform: scaleX(1); }
+        50%     { opacity:.4; transform: scaleX(.7); }
+    }
+    @keyframes cross-pulse {
+        0%,100% { filter: drop-shadow(0 0 8px rgba(74,222,128,.4)); }
+        50%     { filter: drop-shadow(0 0 22px rgba(74,222,128,.9)); }
+    }
+    .pos-loader-text {
+        color: rgba(240,253,244,.45); font-size: 13px; letter-spacing: 2px;
+        text-transform: uppercase;
+    }
+    </style>
+
+    <script>
+    /* ── Login interactions ─────────────────────────────────────────────── */
+    (function () {
+        var eyeBtn  = document.getElementById('pos-eye-btn');
+        var eyeIcon = document.getElementById('pos-eye-icon');
+        var passIn  = document.getElementById('pos-password');
+        if (eyeBtn) {
+            eyeBtn.addEventListener('click', function () {
+                var show = passIn.type === 'password';
+                passIn.type = show ? 'text' : 'password';
+                eyeIcon.className = show ? 'fa fa-eye' : 'fa fa-eye-slash';
+            });
+        }
+        window.posLoginError = function (msg) {
+            var banner = document.getElementById('pos-error-banner');
+            var txt    = document.getElementById('pos-error-text');
+            var uIn    = document.getElementById('pos-username');
+            var pIn    = document.getElementById('pos-password');
+            if (txt)    txt.textContent = msg || 'Incorrect username or password.';
+            if (banner) { banner.classList.remove('visible'); void banner.offsetWidth; banner.classList.add('visible'); }
+            if (uIn)    uIn.classList.add('pos-input-error');
+            if (pIn)    pIn.classList.add('pos-input-error');
+        };
+        window.posLoginClear = function () {
+            var banner = document.getElementById('pos-error-banner');
+            var uIn    = document.getElementById('pos-username');
+            var pIn    = document.getElementById('pos-password');
+            if (banner) banner.classList.remove('visible');
+            if (uIn)    uIn.classList.remove('pos-input-error');
+            if (pIn)    pIn.classList.remove('pos-input-error');
+        };
+        ['pos-username','pos-password'].forEach(function (id) {
+            var el = document.getElementById(id);
+            if (el) el.addEventListener('input', function () { window.posLoginClear(); });
+        });
+    })();
+    </script>
+    <div id="main_app">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="button-list pull-left m-t-15 m-l-10">
+                        <div class="btn-group p_one">
+                            <button id="productModal" data-toggle="modal" data-target="#Products" type="button" class="btn btn-success waves-effect waves-light">
+                                <span class="btn-label"><i class="  glyphicon glyphicon-barcode"></i> </span> Products
+                            </button>
+                            <button id="newProductModal" data-toggle="modal" data-target="#newProduct" type="button" class="btn btn-warning waves-effect waves-light">
+                                <i class="fa fa-plus"></i>
+                            </button>
+                        </div>
+                        <div class="btn-group p_two">
+                            <button id="categoryModal" data-toggle="modal" data-target="#Categories" type="button" class="btn btn-success waves-effect waves-light">
+                                <span class="btn-label"><i class="glyphicon glyphicon-th"></i> </span> Categories
+                            </button>
+                            <button id="newCategoryModal" data-toggle="modal" data-target="#newCategory" type="button" class="btn btn-warning waves-effect waves-light">
+                                <i class="fa fa-plus"></i>
+                            </button>
+                        </div>
+                        <button id="viewRefOrders" data-toggle="modal" data-target="#holdOrdersModal" type="button" class="btn btn-info waves-effect waves-light">
+                            <span class="btn-label"><i class="fa fa-shopping-basket"></i> </span> Open Tabs
+                        </button>
+                        <button id="viewCustomerOrders" data-toggle="modal" data-target="#customerModal" type="button" onclick="$(this).getCustomerOrders()" class="btn btn-info waves-effect waves-light">
+                            <span class="btn-label"><i class="fa fa-shopping-cart"></i></span> Orders
+                        </button>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="button-list m-t-15">
+                        <button id="settings" data-toggle="modal" data-target="#settingsModal" type="button" class="btn btn-success waves-effect waves-light p_five">
+                            <i class="glyphicon glyphicon-cog"></i>
+                        </button>
+                        <button id="view-analytics" type="button" class="btn btn-info waves-effect waves-light" title="View Analytics" data-toggle="modal" data-target="#analyticsModal">
+                            <i class="fa fa-bar-chart"></i>
+                        </button>
+                        <button id="palette-selector-btn-main" data-toggle="modal" data-target="#palette-selector-modal" type="button" class="btn btn-success waves-effect waves-light" title="Change Color Palette">
+                            <img src="assets/images/palette-icon.png" alt="Palette" style="width: 20px; height: 20px; vertical-align: middle;">
+                        </button>
+                        <button id="transactions" type="button" class="btn btn-success waves-effect waves-light p_three">
+                            <span class="btn-label"><i class="  glyphicon glyphicon-credit-card"></i> </span>
+                            Transactions
+                        </button>
+                        <button id="pointofsale" type="button" class="btn btn-success waves-effect waves-light">
+                            <span class="btn-label"><i class="  glyphicon glyphicon-shopping-cart"></i> </span> Point of
+                            Sale
+                        </button>
+                        <div class="btn-group p_four">
+                            <button id="usersModal" data-toggle="modal" data-target="#Users" type="button" class="btn btn-success waves-effect waves-light">
+                                <span class="btn-label"><i class="  glyphicon glyphicon-user"></i> </span> Users
+                            </button>
+                            <button id="add-user" data-toggle="modal" type="button" class="btn btn-warning waves-effect waves-light">
+                                <i class="fa fa-plus"></i>
+                            </button>
+                        </div>
+                        <button type="button" title="My Profile" class="btn btn-default waves-effect waves-light" id="cashier">
+                            <span class="btn-label"><i class="glyphicon glyphicon-user"></i> </span> <span id="loggedin-user"></span>
+                        </button>
+                        <button id="log-out" type="button" class="btn btn-warning waves-effect waves-light">
+                            <i class="glyphicon glyphicon-log-out"></i> <span>Log out</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+            <div id="transactions_view">
+                <div class="container">
+                    <div class="row text-center m-t-20" id="totals">
+                        <div id="total_sales" class="col-md-3 py-2 bg-success">
+                            <h5>SALES</h5>
+                            <span id="counter">0</span>
+                        </div>
+                        <div id="total_transactions" class="col-md-3 py-2 bg-warning">
+                            <h5>TRANSACTIONS</h5>
+                            <span id="counter">0</span>
+                        </div>
+                        <div id="total_items" class="col-md-3 py-2 bg-info">
+                            <h5>ITEMS SOLD</h5>
+                            <span id="counter">0</span>
+                        </div>
+                        <div id="total_products" class="col-md-3 py-2 bg-success">
+                            <h5>PRODUCTS</h5>
+                            <span id="counter">0</span>
+                        </div>
+                    </div>
+                    <div class="row p-t-10 p-b-10 bg-white m-t-10 m-b-20">
+                        <h3 class="col-md-2">Transactions</h3>
+                        <div class="col-md-2">
+                            <div class="input-group">
+                                <span class="input-group-addon" id="till-addon">Till</span>
+                                <select id="tills" class="form-control" aria-describedby="till-addon">
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-md-2">
+                            <div class="input-group">
+                                <span class="input-group-addon" id="cashier-addon">Cashier</span>
+                                <select id="users" class="form-control" aria-describedby="cashier-addon">
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-md-2">
+                            <div class="input-group">
+                                <span class="input-group-addon" id="status-addon">Status</span>
+                                <select id="status" class="form-control" aria-describedby="">
+                                    <option value="1">Paid</option>
+                                    <option value="0">Unpaid</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="input-group">
+                                <span class="input-group-addon" id="date-addon">Date</span>
+                                <div id="reportrange">
+                                    <i class="fa fa-calendar"></i>&nbsp;
+                                    <span></span>&nbsp;<i class="fa fa-caret-down"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-4 bg-white" id="productSales">
+                            <div class="card-box">
+                                <div class="card-title">
+                                    <h4>Products</h4>
+                                </div>
+                                <div class="card-body">
+                                    <table class="table tablesaw-enhanced table-responsive" id="productsSold">
+                                        <thead>
+                                            <tr>
+                                                <th>Name</th>
+                                                <th>Sold</th>
+                                                <th>Available</th>
+                                                <th>Sales</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="product_sales"></tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-8" id="transactionDetails">
+                            <div class="card-box">
+                                <div class="card-title">
+                                    <h4>Transaction Details</h4>
+                                </div>
+                                <div class="card-body">
+                                    <table class="table table-striped table-bordered table-responsive" id="transactionList">
+                                        <thead>
+                                            <tr>
+                                                <th>Invoice</th>
+                                                <th>Date</th>
+                                                <th>Total</th>
+                                                <th>Paid</th>
+                                                <th>Change</th>
+                                                <th>Method</th>
+                                                <th>Till</th>
+                                                <th>Cashier</th>
+                                                <th>View</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="transaction_list"></tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div id="pos_view">
+                <div class="row m-t-20">
+                    <div class="col-md-6">
+                        <div class="card-box" id="card-box">
+                            <div class="col-md-12">
+                                <div class="row">
+                                    <div class="col-md-10">
+                                        <div class="input-group">
+                                            <select name="" id="customer" class="form-control">
+                                            </select>
+                                            <span class="input-group-btn">
+                                                <button id="newCustomerModal" data-toggle="modal" data-target="#newCustomer" class="btn btn-success"><i class="fa fa-plus"></i></button>
+                                            </span>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-10 m-t-5">
+                                        <form action="" id="searchBarCode">
+                                            <div class="input-group">
+                                                <input type="text" required id="skuCode" name="skuCode" class="form-control number-input" placeholder="Scan barcode or type the number then hit enter" aria-label="barcode" aria-describedby="basic-addon2">
+                                                <span class="input-group-btn">
+                                                    <button type="submit" class="btn btn-default search-barcode-btn"><i class="glyphicon glyphicon-ok"></i></button>
+                                                </span>
+                                            </div>
+                                        </form>
+                                    </div>
+                                </div>
+                                <div class="row p-t-10" id="cartTable">
+                                    <div class="card-box">
+                                        <div class="card-title">
+                                            <div class="row">
+                                                <div class="col-md-1"><strong>#</strong></div>
+                                                <div class="col-md-3"><strong>Item</strong></div>
+                                                <div class="col-md-3"><strong>Qty</strong></div>
+                                                <div class="col-md-3"><strong>Price</strong></div>
+                                                <div class="col-md-1"><button onclick="$(this).cancelOrder()" class="btn btn-light btn-xs"><i class="fa fa-times"></i></button>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="card-body"></div>
+                                    </div>
+                                </div>
+                            </div>
+                            <hr>
+                            <div class="m-t-5">
+                                <div class="row">
+                                    <div class="col-md-3">Total Item(s)</div>
+                                    <div class="col-md-3">: <span id="total">0</span>
+                                    </div>
+                                    <div class="col-md-3">Price :</div>
+                                    <div class="col-md-3">: <span id="price">0.0</span></div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-md-3">Discount</div>
+                                    <div class="col-md-3"><input class="form-control" type="number" id="inputDiscount" minimum="0" placeholder="amount" oninput="$(this).calculateCart();"></div>
+                                    <div class="col-md-3">Gross Price (inc <span id="taxInfo"></span>% Tax)</div>
+                                    <div class="col-md-3">
+                                        <h3 id="gross_price">0.00</h3>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="button-list pull-right">
+                                <button onclick="$(this).submitDueOrder(3);" type="button" class="btn btn-info waves-effect waves-light">
+                                    <i class="fa fa-print"></i>
+                                </button>
+                                <button onclick="$(this).cancelOrder()" type="button" class="btn btn-danger waves-effect waves-light">
+                                    <span class="btn-label"><i class="fa fa-ban"></i></span>Cancel
+                                </button>
+                                <button type="button" id="hold" class="btn btn-info waves-effect waves-light">
+                                    <span class="btn-label"><i class="fa fa-hand-paper-o"></i></span>Hold
+                                </button>
+                                <button type="button" id="payButton" class="btn btn-success waves-effect waves-light">
+                                    <span class="btn-label"><i class="fa fa-money"></i></span>Pay
+                                </button>
+                            </div>
+                            <hr>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="card-box">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <input type="text" id="search" class="form-control" placeholder="Search product by name or sku">
+                                </div>
+                                <div class="col-md-6">
+                                    <select id="categories" class="form-control">
+                                    </select>
+                                </div>
+                            </div>
+                            <hr>
+                            <div class="row" id="parent">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div id="dueModal" class="modal fade bs-example-modal-sm" tabindex="-1" role="dialog" aria-labelledby="mySmallModalLabel" aria-hidden="true">
+            <div class="modal-dialog modal-sm">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <button type="button" class="close" data-dismiss="modal" aria-hidden="true">×</button>
+                        <h4 class="modal-title" id="mySmallModalLabel">Hold Order
+                        </h4>
+                    </div>
+                    <div class="modal-body">
+                        <form action="">
+                            <input type="text" id="refNumber" placeholder="Enter a reference" class="form-control">
+                        </form>
+                        <hr>
+                        <div class="row">
+                            <div class="col-md-4">
+                                <button data-val="1" data-isdue="true" class="btn btn-success btn-lg btn-block keypad-btn">1</button>
+                            </div>
+                            <div class="col-md-4">
+                                <button data-val="2" data-isdue="true" class="btn btn-success btn-lg btn-block keypad-btn">2</button>
+                            </div>
+                            <div class="col-md-4">
+                                <button data-val="3" data-isdue="true" class="btn btn-success btn-lg btn-block keypad-btn">3</button>
+                            </div>
+                        </div>
+                        <br>
+                        <div class="row">
+                            <div class="col-md-4">
+                                <button data-val="4" data-isdue="true" class="btn btn-success btn-lg btn-block keypad-btn">4</button>
+                            </div>
+                            <div class="col-md-4">
+                                <button data-val="5" data-isdue="true" class="btn btn-success btn-lg btn-block keypad-btn">5</button>
+                            </div>
+                            <div class="col-md-4">
+                                <button data-val="6" data-isdue="true" class="btn btn-success btn-lg btn-block keypad-btn">6</button>
+                            </div>
+                        </div>
+                        <br>
+                        <div class="row">
+                            <div class="col-md-4">
+                                <button data-val="7" data-isdue="true" class="btn btn-success btn-lg btn-block keypad-btn">7</button>
+                            </div>
+                            <div class="col-md-4">
+                                <button data-val="8" data-isdue="true" class="btn btn-success btn-lg btn-block keypad-btn">8</button>
+                            </div>
+                            <div class="col-md-4">
+                                <button data-val="9" data-isdue="true" class="btn btn-success btn-lg btn-block keypad-btn">9</button>
+                            </div>
+                        </div>
+                        <br>
+                        <div class="row">
+                            <div class="col-md-4">
+                                <button data-val="del" class="btn btn-warning btn-lg btn-block">⌫</button>
+                            </div>
+                            <div class="col-md-4">
+                                <button data-val="0" data-isdue="true" class="btn btn-success btn-lg btn-block keypad-btn">0</button>
+                            </div>
+                            <div class="col-md-4">
+                                <button data-val="ac" data-isdue="true" class="btn btn-danger btn-lg btn-block keypad-btn">AC</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" onclick="$(this).submitDueOrder(0);" class="btn btn-primary btn-block btn-lg waves-effect waves-light">Hold Order</button>
+                    </div>
+                </div><!-- /.modal-content -->
+            </div><!-- /.modal-dialog -->
+        </div><!-- /.modal -->
+        <!--  Modal content for the above example -->
+        <div id="paymentModel" class="modal fade bs-example-modal-lg" tabindex="-1" role="dialog" aria-labelledby="myLargeModalLabel" aria-hidden="true">
+            <div class="modal-dialog modal-lg">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <button type="button" class="close" data-dismiss="modal" aria-hidden="true">×</button>
+                        <h4 class="modal-title" id="myLargeModalLabel">Payment</h4>
+                    </div>
+                    <div class="modal-body">
+                        <div class="row">
+                            <div class="col-md-4">
+                                <div class="list-group">
+                                    <a href="javascript:void(0)" data-payment-method="Cash" data-payment-type="1" class="list-group-item active">
+                                        Cash
+                                    </a>
+                                    <a href="javascript:void(0)" data-payment-method="Card" data-payment-type="3" class="list-group-item">Card</a>
+                                </div>
+                            </div>
+                            <div class="col-md-8">
+                                <div class="input-group">
+                                    <span class="input-group-addon" id="basic-addon3">Price <span id="price_curr"></span></span>
+                                    <input id="payablePrice" readonly type="text" class="form-control" aria-describedby="basic-addon3">
+                                </div>
+                                <br>
+                                <div class="input-group">
+                                    <span class="input-group-addon" id="basic-addon3">Payment <span id="payment_curr"></span> </span>
+                                    <input type="text" placeholder="0.0" class="form-control" id="paymentText" aria-describedby="basic-addon3" readonly>
+                                    <input type="hidden" class="form-control" id="payment" aria-describedby="basic-addon3">
+                                </div>
+                                <hr>
+                                <div class="row">
+                                    <div class="col-md-9">
+                                        <div class="row">
+                                            <div class="col-md-3">
+                                                <button data-val="1" data-isdue="false" class="btn btn-success btn-lg btn-block keypad-btn">1</button>
+                                            </div>
+                                            <div class="col-md-3">
+                                                <button data-val="2" data-isdue="false" class="btn btn-success btn-lg btn-block keypad-btn">2</button>
+                                            </div>
+                                            <div class="col-md-3">
+                                                <button data-val="3" data-isdue="false" class="btn btn-success btn-lg btn-block keypad-btn">3</button>
+                                            </div>
+                                            <div class="col-md-3"></div>
+                                        </div>
+                                        <br>
+                                        <div class="row">
+                                            <div class="col-md-3">
+                                                <button data-val="4" data-isdue="false" class="btn btn-success btn-lg btn-block keypad-btn">4</button>
+                                            </div>
+                                            <div class="col-md-3">
+                                                <button data-val="5" data-isdue="false" class="btn btn-success btn-lg btn-block keypad-btn">5</button>
+                                            </div>
+                                            <div class="col-md-3">
+                                                <button data-val="6" data-isdue="false" class="btn btn-success btn-lg btn-block keypad-btn">6</button>
+                                            </div>
+                                            <div class="col-md-3"></div>
+                                        </div>
+                                        <br>
+                                        <div class="row">
+                                            <div class="col-md-3">
+                                                <button data-val="7" data-isdue="false" class="btn btn-success btn-lg btn-block keypad-btn">7</button>
+                                            </div>
+                                            <div class="col-md-3">
+                                                <button data-val="8" data-isdue="false" class="btn btn-success btn-lg btn-block keypad-btn">8</button>
+                                            </div>
+                                            <div class="col-md-3">
+                                                <button data-val="9" data-isdue="false" class="btn btn-success btn-outline-success btn-lg btn-block keypad-btn">9</button>
+                                            </div>
+                                            <div class="col-md-3"></div>
+                                        </div>
+                                        <br>
+                                        <div class="row">
+                                            <div class="col-md-3">
+                                                <button data-val="del" class="btn btn-danger btn-lg btn-block keypad-btn">⌫</button>
+                                            </div>
+                                            <div class="col-md-3">
+                                                <button data-val="0" data-isdue="false" class="btn btn-success btn-lg btn-block keypad-btn">0</button>
+                                            </div>
+                                            <div class="col-md-3">
+                                                <button data-val="." data-isdue="false" class="btn btn-warning btn-lg btn-block">.</button>
+                                            </div>
+                                            <div class="col-md-3"></div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <button data-val="ac" data-isdue="false" class="btn btn-danger btn-block btn-lg keypad-btn">AC</button>
+                                    </div>
+                                </div>
+                                <br>
+                                <div class="input-group" id="cardInfo">
+                                    <span class="input-group-addon" id="basic-addon3">Card Info </span>
+                                    <input type="text" class="form-control" id="paymentInfo" aria-describedby="basic-addon3">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="btn btn-primary btn-block btn-lg waves-effect waves-light">Change <span id="change_curr"></span><span id="change"></span> </div>
+                            </div>
+                            <div class="col-md-6">
+                                <button type="button" id="confirmPayment" class="btn btn-success btn-block btn-lg waves-effect waves-light">Confirm
+                                Payment</button>
+                            </div>
+                        </div>
+                    </div>
+                </div><!-- /.modal-content -->
+            </div><!-- /.modal-dialog -->
+        </div><!-- /.modal -->
+        <div id="newCustomer" class="modal fade bs-example-modal-sm" tabindex="-1" role="dialog" aria-labelledby="mySmallModalLabel" aria-hidden="true">
+            <div class="modal-dialog modal-sm">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <button type="button" class="close" data-dismiss="modal" aria-hidden="true">×</button>
+                        <h4 class="modal-title" id="mySmallModalLabel">New Customer
+                        </h4>
+                    </div>
+                    <div class="modal-body">
+                        <form id="saveCustomer" data-parsley-validate>
+                            <div class="form-group">
+                                <label for="userName">Customer Name*</label>
+                                <input type="text" required="required" name="name" parsley-trigger="change" placeholder="Enter name" class="form-control" id="userName">
+                            </div>
+                            <div class="form-group">
+                                <label for="userName">Customer Phone</label>
+                                <input type="text" name="phone" parsley-trigger="change" placeholder="Enter Phone number" class="form-control" id="phoneNumber">
+                            </div>
+                            <div class="form-group">
+                                <label for="userName">Customer Email</label>
+                                <input type="email" name="email" parsley-trigger="change" placeholder="Enter email address" class="form-control" id="emailAddress">
+                            </div>
+                            <div class="form-group">
+                                <label for="userName">Customer Address</label>
+                                <input type="text" name="address" parsley-trigger="change" placeholder="Enter address" class="form-control" id="userAddress">
+                            </div>
+                            <input type="submit" class="btn btn-primary btn-block waves-effect waves-light">
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div id="newProduct" class="modal fade bs-example-modal-sm" tabindex="-1" role="dialog" aria-labelledby="mySmallModalLabel" aria-hidden="true">
+            <div class="modal-dialog modal-sm">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <button type="button" class="close" data-dismiss="modal" aria-hidden="true">×</button>
+                        <h4 class="modal-title" id="mySmallModalLabel">Product
+                        </h4>
+                    </div>
+                    <div class="modal-body">
+                        <form id="saveProduct" encType="multipart/form-data">
+                            <input type="hidden" name="id" id="product_id">
+                            <input type="hidden" name="img" id="img">
+                            <input type="hidden" name="remove" id="remove_img">
+                            <div class="form-group">
+                                <label for="category">Category</label>
+                                <select name="category" class="form-control" id="category"></select>
+                            </div>
+                            <div class="form-group">
+                                <label for="productName">Product Name</label>
+                                <input type="text" required="required" name="name" parsley-trigger="change" placeholder="Enter a product name" class="form-control" id="productName">
+                            </div>
+                            <div class="form-group">
+                                <label for="barcode">BarCode</label>
+                                <input type="text" required="required" name="barcode" parsley-trigger="change" placeholder="Enter product barcode" class="form-control number-input" id="barcode">
+                            </div>
+                            <div class="form-group">
+                                <label for="product_price">Price</label>
+                                <input type="text" required="required" name="price" placeholder="Price" class="form-control number-input" id="product_price">
+                            </div>
+                            <div class="form-group">
+                                <label for="expirationDate">Expiry Date</label>
+                                <input type="text" name="expirationDate" parsley-trigger="change" placeholder="dd/mm/yyyy" class="form-control" id="expirationDate" readonly>
+                            </div>
+                            <div class="form-group">
+                                <label for="quantity">Stock</label>
+                                <input type="number" name="quantity" placeholder="Available stock" class="form-control" id="quantity" min="0">
+                            </div>
+                            <div class="form-group">
+                                <label for="quantity">Minimum Stock</label>
+                                <input type="number" name="minStock" placeholder="Minimum Stock" class="form-control" id="minStock" min="1">
+                            </div>
+                            <div class="form-group">
+                                <label><input type="checkbox" name="stock" id="stock"> Disable stock check </label>
+                            </div>
+                            <div class="form-group">
+                                <label for="imagename"><span id="rmv_img" class="btn btn-xs btn-warning">Remove</span>
+                                Picture </label>
+                                <div id="current_img"></div>
+                                <input type="file" name="imagename" id="imagename">
+                            </div>
+                            <input type="submit" id="submitProduct" class="btn btn-primary btn-block waves-effect waves-light">
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div id="newCategory" class="modal fade bs-example-modal-sm" tabindex="-1" role="dialog" aria-labelledby="mySmallModalLabel" aria-hidden="true">
+            <div class="modal-dialog modal-md">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <button type="button" class="close" data-dismiss="modal" aria-hidden="true">×</button>
+                        <h4 class="modal-title" id="mySmallModalLabel">Category
+                        </h4>
+                    </div>
+                    <div class="modal-body">
+                        <form id="saveCategory">
+                            <div class="form-group">
+                                <label for="userName">Name</label>
+                                <input id="category_id" type="hidden" name="id">
+                                <input id="categoryName" type="text" required="required" name="name" placeholder="Enter a category name" class="form-control">
+                            </div>
+                            <input type="submit" id="submitCategory" class="btn btn-primary btn-block waves-effect waves-light">
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div id="Products" class="modal fade bs-example-modal-sm" tabindex="-1" role="dialog" aria-labelledby="mySmallModalLabel" aria-hidden="true">
+            <div class="modal-dialog modal-lg">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <button type="button" class="close" data-dismiss="modal" aria-hidden="true">×</button>
+                        <h4 class="modal-title" id="mySmallModalLabel">Products
+                        </h4>
+                    </div>
+                    <div class="modal-body p-20 p-r-40" id="all_products">
+                        <table class="table table-bordered" id="productList">
+                            <thead>
+                                <tr>
+                                    <th>Barcode</th>
+                                    <th>Item</th>
+                                    <th>Name</th>
+                                    <th>Price</th>
+                                    <th>Stock</th>
+                                    <th>Expiry Date</th>
+                                    <th>Category</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="product_list"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div id="Users" class="modal fade bs-example-modal-sm" tabindex="-1" role="dialog" aria-labelledby="mySmallModalLabel" aria-hidden="true">
+            <div class="modal-dialog modal-lg">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <button type="button" class="close" data-dismiss="modal" aria-hidden="true">×</button>
+                        <h4 class="modal-title" id="mySmallModalLabel">Users
+                        </h4>
+                    </div>
+                    <div class="modal-body p-20 p-r-20" id="all_userss">
+                        <table class="table table-bordered" id="userList">
+                            <thead>
+                                <tr>
+                                    <th>Name</th>
+                                    <th>Username</th>
+                                    <th>Status</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="user_list"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div id="Categories" class="modal fade bs-example-modal-sm" tabindex="-1" role="dialog" aria-labelledby="mySmallModalLabel" aria-hidden="true">
+            <div class="modal-dialog modal-md">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <button type="button" class="close" data-dismiss="modal" aria-hidden="true">×</button>
+                        <h4 class="modal-title" id="mySmallModalLabel">Categories
+                        </h4>
+                    </div>
+                    <div class="modal-body">
+                        <table class="table table-bordered" id="categoryList">
+                            <thead>
+                                <tr>
+                                    <th>Name</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="category_list"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div id="userModal" class="modal fade bs-example-modal-sm" tabindex="-1" role="dialog" aria-labelledby="mySmallModalLabel" aria-hidden="true">
+            <div class="modal-dialog modal-sm">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <button type="button" class="close" data-dismiss="modal" aria-hidden="true">×</button>
+                        <h4 class="modal-title" id="mySmallModalLabel">Account Infomarion
+                        </h4>
+                    </div>
+                    <div class="modal-body">
+                        <form id="saveUser" data-parsley-validate>
+                            <input type="hidden" name="id" id="user_id">
+                            <div class="form-group">
+                                <label for="userName">Name*</label>
+                                <input type="text" required="required" name="fullname" parsley-trigger="change" placeholder="Enter name" class="form-control" id="fullname">
+                            </div>
+                            <div class="form-group">
+                                <label for="userName">Username*</label>
+                                <input type="text" name="username" parsley-trigger="change" placeholder="Login Username" class="form-control" id="username">
+                            </div>
+                            <div class="form-group">
+                                <label for="userName">Password</label>
+                                <input type="password" name="password" parsley-trigger="change" placeholder="Password" class="form-control" id="password">
+                            </div>
+                            <div class="form-group">
+                                <label for="userName">Repeat Password</label>
+                                <input type="password" name="pass" parsley-trigger="change" placeholder="Repeat" class="form-control" id="pass">
+                            </div>
+                            <div class="perms">
+                                <h3 class="m-t-20">Permissions</h3>
+                                <hr>
+                                <div class="form-group">
+                                    <span><input type="checkbox" name="perm_products" id="perm_products"> Manage
+                                    Products and Stock </span>
+                                </div>
+                                <div class="form-group">
+                                    <span><input type="checkbox" name="perm_categories" id="perm_categories"> Manage
+                                    Product Categories </span>
+                                </div>
+                                <div class="form-group">
+                                    <span><input type="checkbox" name="perm_transactions" id="perm_transactions"> View
+                                    Transactions </span>
+                                </div>
+                                <div class="form-group">
+                                    <span><input type="checkbox" name="perm_users" id="perm_users"> Manage Users and
+                                    Permissions </span>
+                                </div>
+                                <div class="form-group">
+                                    <span><input type="checkbox" name="perm_settings" id="perm_settings"> Manage
+                                    Settings </span>
+                                </div>
+                            </div>
+                            <input type="submit" class="btn btn-primary btn-block waves-effect waves-light">
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div id="holdOrdersModal" class="modal fade bs-example-modal-lg" tabindex="-1" role="dialog" aria-labelledby="myLargeModalLabel" aria-hidden="true">
+            <div class="modal-dialog modal-lg">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <button type="button" class="close" data-dismiss="modal" aria-hidden="true">×</button>
+                        <h4 class="modal-title" id="myLargeModalLabel">Open Orders</h4>
+                    </div>
+                    <div class="modal-body">
+                        <input type="text" id="holdOrderInput" placeholder="Search order by reference" class="holdOrderInput form-control">
+                        <div class="holdOrderKeyboard"></div>
+                        <br>
+                        <div class="row" id="renderHoldOrders">
+                            <p>Please wait <span class="dot"></span> </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div id="customerModal" class="modal fade bs-example-modal-lg" tabindex="-1" role="dialog" aria-labelledby="myLargeModalLabel" aria-hidden="true">
+            <div class="modal-dialog modal-lg">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <button type="button" class="close" data-dismiss="modal" aria-hidden="true">×</button>
+                        <h4 class="modal-title" id="myLargeModalLabel">Customer Orders</h4>
+                    </div>
+                    <div class="modal-body">
+                        <input type="text" id="holdCustomerOrderInput" placeholder="Search order by customer name" class="holdCustomerOrderInput form-control">
+                        <div class="customerOrderKeyboard"></div>
+                        <br>
+                        <div class="row" id="renderCustomerOrders">
+                            <p>please wait <span class="dot"></span> </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div id="orderModal" class="modal fade bs-example-modal-sm" tabindex="-1" role="dialog" aria-labelledby="myLargeModalLabel" aria-hidden="true">
+            <div class="modal-dialog modal-sm">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <button class="btn btn-sm btn-success" onclick="$(this).print()">Print</button> <br> <button type="button" class="close" data-dismiss="modal" aria-hidden="true">×</button>
+                    </div>
+                    <div class="modal-body" id="viewTransaction">
+                    </div>
+                    <div class="alert alert-danger">Right-Click and Reload if you get stuck after cancelling a print.
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div id="settingsModal" class="modal fade bs-example-modal-sm" tabindex="-1" role="dialog" aria-labelledby="mySmallModalLabel" aria-hidden="true">
+            <div class="modal-dialog modal-md">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <button type="button" class="close" data-dismiss="modal" aria-hidden="true">×</button>
+                        <h4 class="modal-title" id="mySmallModalLabel">Settings
+                        </h4>
+                    </div>
+                    <div class="modal-body">
+                        <div class="container">
+                            <div class="row">
+                                <div class="form-group">
+                                    <label for="app">Application</label>
+                                    <select name="app" id="app" class="form-control">
+                                        <option value="Standalone Point of Sale">Standalone Point of Sale</option>
+                                        <option value="Network Point of Sale Terminal">Network Point of Sale Terminal</option>
+                                        <option value="Network Point of Sale Server">Network Point of Sale Server</option>
+                                    </select>
+                                </div>
+                                <form id="net_settings_form">
+                                    <div class="form-group">
+                                        <label for="ip">Server IP Address*</label>
+                                        <input type="text" required="required" placeholder="Enter the IP address of the admin computer." name="ip" class="form-control" id="ip">
+                                    </div>
+                                    <div class="col-md-5">
+                                        <div class="form-group">
+                                            <label for="till">Till Number*</label>
+                                            <input type="text" required="required" placeholder="Enter a number" name="till" class="form-control" id="till">
+                                        </div>
+                                    </div>
+                                    <div class="col-md-7">
+                                        <div class="form-group">
+                                            <label for="mac">Hardware Identification Number </label>
+                                            <input type="text" required="required" name="mac" class="form-control" id="mac" readonly="readonly">
+                                        </div>
+                                    </div>
+                                    <div class="form-group">
+                                        <input id="save_settings" type="submit" class="btn btn-success btn-block waves-effect waves-light" value="Save Settings">
+                                    </div>
+                                </form>
+                            </div>
+                            <form id="settings_form" encType="multipart/form-data">
+                                <input type="hidden" name="id" id="settings_id">
+                                <input type="hidden" name="img" id="logo_img">
+                                <input type="hidden" name="remove" id="remove_logo">
+                                <div class="container">
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <div class="form-group">
+                                            <label for="userName">Store Name</label>
+                                            <input type="text" required="required" name="store" class="form-control" id="store" placeholder="Cool Pharmacy">
+                                        </div>
+                                        <div class="form-group">
+                                            <label for="userName">Address Line 1</label>
+                                            <input type="text" required="required" name="address_one" class="form-control" id="address_one" placeholder="123 Main Street, Building#">
+                                        </div>
+                                        <div class="form-group">
+                                            <label for="userName">Address Line 2</label>
+                                            <input type="text" required="required" name="address_two" class="form-control" id="address_two" placeholder="City, Country">
+                                        </div>
+                                        <div class="form-group">
+                                            <label for="userName">Contact Number</label>
+                                            <input type="tel" name="contact" class="form-control" id="contact" placeholder="0800 111 000">
+                                        </div>
+                                        <div class="form-group">
+                                            <label for="userName">Vat Number</label>
+                                            <input type="text" name="tax" parsley-trigger="change" class="form-control number-input" id="tax">
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="form-group">
+                                            <label for="userName">Currency Symbol</label>
+                                            <input type="text" required="required" name="symbol" class="form-control" id="symbol" minlength="1" maxlength="3" placeholder="USD">
+                                        </div>
+                                        <div class="form-group">
+                                            <label for="userName">Vat Percentage</label>
+                                            <div class="pull-left">
+                                                <div class="col-md-6">
+                                                    <div class="input-group" style="width:130%">
+                                                        <input type="number" min="0" max="100" required="required" name="percentage" class="form-control" id="percentage">
+                                                        <span class="input-group-addon">%</span>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <br><br>
+                                        <div class="form-group">
+                                            <label><input type="checkbox" name="charge_tax" id="charge_tax"> Charge
+                                            Vat</label>
+                                        </div>
+                                        <div class="form-group">
+                                            <label for="userName"><span id="rmv_logo" class="btn btn-xs btn-warning">Remove</span> Logo </label>
+                                            <div id="current_logo"></div>
+                                            <input type="file" name="imagename" id="logoname" accept=".jpg,.jpeg,.png,.webp">
+                                            <small class="text-gray">
+                                            Max filesize: <strong>2MB</strong>; Allowed image types:<strong> jpeg, jpg, png or webp</strong></small>
+
+                                        </div>
+                                        <div class="form-group">
+                                            <label for="userName">Receipt Footer</label>
+                                            <textarea name="footer" class="form-control" id="footer"></textarea>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <input id="save_settings" type="submit" class="btn btn-success btn-block waves-effect waves-light" value="Save Settings">
+                                </div>
+                            </div>
+                            </form>
+                            <!-- Reset System Section -->
+                            <div class="row m-t-20">
+                                <div class="col-md-12">
+                                    <div class="panel panel-danger">
+                                        <div class="panel-heading">
+                                            <h4 class="panel-title"><i class="fa fa-exclamation-triangle"></i> Danger Zone</h4>
+                                        </div>
+                                        <div class="panel-body">
+                                            <p class="text-muted">This will permanently delete <strong>all records</strong> — inventory, transactions, customers, categories, and settings. The system will be restored to a fresh state with only the default admin account.</p>
+                                            <button id="reset-system-btn" type="button" class="btn btn-danger btn-block waves-effect waves-light">
+                                                <i class="fa fa-refresh"></i> Reset &amp; Renew System
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script src="assets/js/theme-toggle.js"></script>
+    <script src="assets/js/palette-switcher.js"></script>
+    <script src="assets/dist/js/bundle.min.js"></script>
+    <script src="node_modules/chart.js/dist/chart.umd.min.js"></script>
+    <script src="assets/js/analytics.js"></script>
+    <script>
+    $(document).ready(function () {
+
+        // ── Analytics Modal: inject HTML synchronously so it exists before any click ──
+        (function () {
+            var xhr = new XMLHttpRequest();
+            xhr.open('GET', 'analytics-modal.html', false); // false = synchronous
+            xhr.send();
+            if (xhr.status === 200) {
+                document.body.insertAdjacentHTML('beforeend', xhr.responseText);
+            }
+        })();
+
+        // Init analytics when modal fully shown (charts need visible canvas)
+        $(document).on('shown.bs.modal', '#analyticsModal', function () {
+            if (typeof Analytics !== 'undefined') {
+                Analytics.init();
+            }
+        });
+
+        // Destroy charts when modal closes to free memory
+        $(document).on('hidden.bs.modal', '#analyticsModal', function () {
+            if (typeof Analytics !== 'undefined' && Analytics.charts) {
+                Object.values(Analytics.charts).forEach(function(chart) {
+                    if (chart) chart.destroy();
+                });
+                Analytics.charts = {};
+            }
+        });
+
+        // ── System Reset ──────────────────────────────────────────────────────
+        $(document).on('click', '#reset-system-btn', function () {
+            if (!confirm('⚠️  WARNING\n\nThis will permanently erase ALL records:\n• Inventory\n• Transactions\n• Customers\n• Categories\n• Settings\n\nThe system will restart with only the default admin account (admin / admin).\n\nAre you absolutely sure?')) return;
+            if (!confirm('Final confirmation: Reset and renew the entire system?')) return;
+
+            var $btn = $(this);
+            $btn.prop('disabled', true).html('<i class="fa fa-spinner fa-spin"></i> Resetting...');
+
+            var resetPort = (typeof process !== 'undefined' && process.env && process.env.PORT) ? process.env.PORT : 4000;
+            $.ajax({
+                url: 'http://localhost:' + resetPort + '/system/reset',
+                method: 'POST',
+                contentType: 'application/json',
+                data: JSON.stringify({ confirmation: 'RESET_SYSTEM_CONFIRMED' }),
+                success: function () {
+                    // Clear all local/session storage to fully renew the client side
+                    localStorage.clear();
+                    sessionStorage.clear();
+                    alert('✅  System has been reset successfully.\n\nDefault credentials:\n  Username: admin\n  Password: admin\n\nThe page will now reload.');
+                    location.reload();
+                },
+                error: function (xhr) {
+                    var msg = (xhr.responseJSON && xhr.responseJSON.error) ? xhr.responseJSON.error : 'Unknown error';
+                    alert('❌  Reset failed: ' + msg);
+                    $btn.prop('disabled', false).html('<i class="fa fa-refresh"></i> Reset &amp; Renew System');
+                }
+            });
+        });
+
+    });
+    </script>
+</body>
+
+</html>

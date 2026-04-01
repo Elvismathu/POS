@@ -1,0 +1,599 @@
+/* ========================================
+   Dark Theme Color Palette Adjustments
+   Auto-adjusts colors for optimal dark mode contrast
+   ======================================== */
+
+/* ===========================================
+   PALETTE 1: MEDICAL GREEN - Dark Mode
+   =========================================== */
+[data-theme="dark"][data-palette="medical-green"] {
+    --primary: #66d966;           /* Lighter green for dark bg */
+    --primary-dark: #52c452;
+    --primary-light: #7ae47a;
+    --secondary: #6dd4f0;         /* Lighter blue */
+    --secondary-dark: #5bc0de;
+    --accent: #ffbe5c;            /* Lighter orange */
+    --accent-dark: #f0ad4e;
+    --danger: #ff6b6b;
+    --danger-dark: #ff5252;
+    --success: #66d966;
+    --warning: #ffbe5c;
+    --info: #6dd4f0;
+}
+
+/* ===========================================
+   PALETTE 2: OCEAN BLUE - Dark Mode
+   =========================================== */
+[data-theme="dark"][data-palette="ocean-blue"] {
+    --primary: #5dade2;           /* Lighter blue */
+    --primary-dark: #3498db;
+    --primary-light: #85c1e9;
+    --secondary: #26d0ce;         /* Brighter turquoise */
+    --secondary-dark: #1abc9c;
+    --accent: #ffb84d;            /* Brighter orange */
+    --accent-dark: #f39c12;
+    --danger: #ff6b6b;
+    --danger-dark: #e74c3c;
+    --success: #2ecc71;
+    --warning: #ffb84d;
+    --info: #5dade2;
+}
+
+/* ===========================================
+   PALETTE 3: ROYAL PURPLE - Dark Mode
+   =========================================== */
+[data-theme="dark"][data-palette="royal-purple"] {
+    --primary: #b883d4;           /* Lighter purple */
+    --primary-dark: #9b59b6;
+    --primary-light: #d2b4de;
+    --secondary: #5dade2;         /* Lighter blue */
+    --secondary-dark: #3498db;
+    --accent: #ff9a4d;            /* Brighter orange */
+    --accent-dark: #e67e22;
+    --danger: #ff6b6b;
+    --danger-dark: #e74c3c;
+    --success: #26d0ce;
+    --warning: #ffb84d;
+    --info: #5dade2;
+}
+
+/* ===========================================
+   PALETTE 4: SUNSET ORANGE - Dark Mode
+   =========================================== */
+[data-theme="dark"][data-palette="sunset-orange"] {
+    --primary: #ff9a4d;           /* Brighter orange */
+    --primary-dark: #e67e22;
+    --primary-light: #ffb366;
+    --secondary: #ff6b6b;         /* Brighter red */
+    --secondary-dark: #e74c3c;
+    --accent: #ffcc5c;            /* Bright yellow-orange */
+    --accent-dark: #f39c12;
+    --danger: #ff5252;
+    --danger-dark: #e74c3c;
+    --success: #52d681;
+    --warning: #ffcc5c;
+    --info: #5dade2;
+}
+
+/* ===========================================
+   PALETTE 5: FOREST SAGE - Dark Mode
+   =========================================== */
+[data-theme="dark"][data-palette="forest-sage"] {
+    --primary: #52d681;           /* Lighter green */
+    --primary-dark: #27ae60;
+    --primary-light: #73e89b;
+    --secondary: #26d0ce;         /* Lighter teal */
+    --secondary-dark: #16a085;
+    --accent: #ffb84d;            /* Brighter gold */
+    --accent-dark: #f39c12;
+    --danger: #ff6b6b;
+    --danger-dark: #e74c3c;
+    --success: #52d681;
+    --warning: #ffb84d;
+    --info: #26d0ce;
+}
+
+/* ===========================================
+   PALETTE 6: MIDNIGHT NAVY - Dark Mode
+   =========================================== */
+[data-theme="dark"][data-palette="midnight-navy"] {
+    --primary: #7f8fa6;           /* Lighter blue-gray */
+    --primary-dark: #5d6d7e;
+    --primary-light: #95a5a6;
+    --secondary: #5dade2;         /* Lighter blue */
+    --secondary-dark: #3498db;
+    --accent: #26d0ce;            /* Bright turquoise */
+    --accent-dark: #1abc9c;
+    --danger: #ff6b6b;
+    --danger-dark: #e74c3c;
+    --success: #52d681;
+    --warning: #ffb84d;
+    --info: #5dade2;
+}
+
+/* ===========================================
+   PALETTE 7: ROSE PINK - Dark Mode
+   =========================================== */
+[data-theme="dark"][data-palette="rose-pink"] {
+    --primary: #ff80ab;           /* Lighter pink */
+    --primary-dark: #e91e63;
+    --primary-light: #ffb3d9;
+    --secondary: #ba68c8;         /* Lighter purple */
+    --secondary-dark: #9c27b0;
+    --accent: #ffb366;            /* Lighter orange */
+    --accent-dark: #ff9800;
+    --danger: #ff6b6b;
+    --danger-dark: #f44336;
+    --success: #66d966;
+    --warning: #ffb366;
+    --info: #64b5f6;
+}
+
+/* ===========================================
+   PALETTE 8: MINT FRESH - Dark Mode
+   =========================================== */
+[data-theme="dark"][data-palette="mint-fresh"] {
+    --primary: #4dd6cd;           /* Brighter teal */
+    --primary-dark: #26a69a;
+    --primary-light: #73e8de;
+    --secondary: #81d4a2;         /* Lighter green */
+    --secondary-dark: #66bb6a;
+    --accent: #ffcc66;            /* Brighter orange */
+    --accent-dark: #ffa726;
+    --danger: #ff6b6b;
+    --danger-dark: #ef5350;
+    --success: #81d4a2;
+    --warning: #ffcc66;
+    --info: #5fc8ff;
+}
+
+/* ===========================================
+   PALETTE 9: CRIMSON RED - Dark Mode
+   =========================================== */
+[data-theme="dark"][data-palette="crimson-red"] {
+    --primary: #ff5c5c;           /* Brighter crimson */
+    --primary-dark: #dc143c;
+    --primary-light: #ff8080;
+    --secondary: #ff4d4d;         /* Bright red */
+    --secondary-dark: #dc2626;
+    --accent: #ffd966;            /* Bright amber */
+    --accent-dark: #fbbf24;
+    --danger: #ff4d4d;
+    --danger-dark: #dc2626;
+    --success: #52d681;
+    --warning: #ffd966;
+    --info: #5dade2;
+}
+
+/* ===========================================
+   PALETTE 10: SKY BLUE - Dark Mode
+   =========================================== */
+[data-theme="dark"][data-palette="sky-blue"] {
+    --primary: #38bdf8;           /* Brighter sky blue */
+    --primary-dark: #0ea5e9;
+    --primary-light: #7dd3fc;
+    --secondary: #22d3ee;         /* Bright cyan */
+    --secondary-dark: #06b6d4;
+    --accent: #fbbf24;            /* Bright amber */
+    --accent-dark: #f59e0b;
+    --danger: #ff6b6b;
+    --danger-dark: #ef4444;
+    --success: #52d681;
+    --warning: #fbbf24;
+    --info: #38bdf8;
+}
+
+/* ===========================================
+   PALETTE 11: GOLDEN HOUR - Dark Mode
+   =========================================== */
+[data-theme="dark"][data-palette="golden-hour"] {
+    --primary: #fbbf24;           /* Brighter amber */
+    --primary-dark: #f59e0b;
+    --primary-light: #fcd34d;
+    --secondary: #ff9966;         /* Brighter orange */
+    --secondary-dark: #ea580c;
+    --accent: #fde047;            /* Bright yellow */
+    --accent-dark: #eab308;
+    --danger: #ff5252;
+    --danger-dark: #dc2626;
+    --success: #52d681;
+    --warning: #fbbf24;
+    --info: #38bdf8;
+}
+
+/* ===========================================
+   PALETTE 12: LAVENDER DREAM - Dark Mode
+   =========================================== */
+[data-theme="dark"][data-palette="lavender-dream"] {
+    --primary: #c084fc;           /* Brighter purple */
+    --primary-dark: #a855f7;
+    --primary-light: #d8b4fe;
+    --secondary: #f472b6;         /* Brighter pink */
+    --secondary-dark: #ec4899;
+    --accent: #a78bfa;            /* Bright violet */
+    --accent-dark: #8b5cf6;
+    --danger: #ff6b8a;
+    --danger-dark: #f43f5e;
+    --success: #52d681;
+    --warning: #fbbf24;
+    --info: #22d3ee;
+}
+
+/* ===========================================
+   PALETTE 13: EMERALD CITY - Dark Mode
+   =========================================== */
+[data-theme="dark"][data-palette="emerald-city"] {
+    --primary: #34d399;           /* Brighter emerald */
+    --primary-dark: #10b981;
+    --primary-light: #6ee7b7;
+    --secondary: #2dd4bf;         /* Brighter teal */
+    --secondary-dark: #14b8a6;
+    --accent: #fbbf24;            /* Bright amber */
+    --accent-dark: #f59e0b;
+    --danger: #ff6b6b;
+    --danger-dark: #ef4444;
+    --success: #34d399;
+    --warning: #fbbf24;
+    --info: #22d3ee;
+}
+
+/* ===========================================
+   PALETTE 14: CORAL REEF - Dark Mode
+   =========================================== */
+[data-theme="dark"][data-palette="coral-reef"] {
+    --primary: #ff8c8c;           /* Brighter coral */
+    --primary-dark: #ff6b6b;
+    --primary-light: #ffa8a8;
+    --secondary: #5de5dc;         /* Brighter turquoise */
+    --secondary-dark: #4ecdc4;
+    --accent: #fff176;            /* Bright yellow */
+    --accent-dark: #ffe66d;
+    --danger: #ff80ab;
+    --danger-dark: #f06292;
+    --success: #81d4a2;
+    --warning: #ffcc80;
+    --info: #64d8ff;
+}
+
+/* ===========================================
+   PALETTE 15: SLATE GRAY - Dark Mode
+   =========================================== */
+[data-theme="dark"][data-palette="slate-gray"] {
+    --primary: #94a3b8;           /* Lighter slate */
+    --primary-dark: #64748b;
+    --primary-light: #cbd5e1;
+    --secondary: #818cf8;         /* Brighter indigo */
+    --secondary-dark: #6366f1;
+    --accent: #22d3ee;            /* Bright cyan */
+    --accent-dark: #06b6d4;
+    --danger: #ff6b6b;
+    --danger-dark: #ef4444;
+    --success: #52d681;
+    --warning: #fbbf24;
+    --info: #60a5fa;
+}
+
+/* ===========================================
+   PALETTE 16: CHERRY BLOSSOM - Dark Mode
+   =========================================== */
+[data-theme="dark"][data-palette="cherry-blossom"] {
+    --primary: #ffa8ca;           /* Lighter pink */
+    --primary-dark: #f48fb1;
+    --primary-light: #f8c9dd;
+    --secondary: #dda8e8;         /* Lighter purple */
+    --secondary-dark: #ce93d8;
+    --accent: #ffccb3;            /* Lighter peach */
+    --accent-dark: #ffab91;
+    --danger: #ff6b8a;
+    --danger-dark: #ef5350;
+    --success: #9cd4a8;
+    --warning: #ffd699;
+    --info: #80c8ff;
+}
+
+/* ===========================================
+   PALETTE 17: DENIM BLUE - Dark Mode
+   =========================================== */
+[data-theme="dark"][data-palette="denim-blue"] {
+    --primary: #5b7fd8;           /* Brighter blue */
+    --primary-dark: #3b6fd8;
+    --primary-light: #7ba0f0;
+    --secondary: #38bdf8;         /* Bright sky */
+    --secondary-dark: #0ea5e9;
+    --accent: #fbbf24;            /* Bright amber */
+    --accent-dark: #f59e0b;
+    --danger: #ff5252;
+    --danger-dark: #dc2626;
+    --success: #34d399;
+    --warning: #fbbf24;
+    --info: #38bdf8;
+}
+
+/* ===========================================
+   PALETTE 18: LIME ZEST - Dark Mode
+   =========================================== */
+[data-theme="dark"][data-palette="lime-zest"] {
+    --primary: #a3e635;           /* Brighter lime */
+    --primary-dark: #84cc16;
+    --primary-light: #bef264;
+    --secondary: #fde047;         /* Bright yellow */
+    --secondary-dark: #eab308;
+    --accent: #4ade80;            /* Bright green */
+    --accent-dark: #22c55e;
+    --danger: #ff6b6b;
+    --danger-dark: #ef4444;
+    --success: #4ade80;
+    --warning: #fde047;
+    --info: #22d3ee;
+}
+
+/* ===========================================
+   PALETTE 19: PLUM WINE - Dark Mode
+   =========================================== */
+[data-theme="dark"][data-palette="plum-wine"] {
+    --primary: #9333ea;           /* Brighter purple */
+    --primary-dark: #7e22ce;
+    --primary-light: #a855f7;
+    --secondary: #db2777;         /* Brighter rose */
+    --secondary-dark: #be185d;
+    --accent: #e879f9;            /* Bright fuchsia */
+    --accent-dark: #d946ef;
+    --danger: #ff5252;
+    --danger-dark: #dc2626;
+    --success: #34d399;
+    --warning: #fbbf24;
+    --info: #38bdf8;
+}
+
+/* ===========================================
+   PALETTE 20: ARCTIC ICE - Dark Mode
+   =========================================== */
+[data-theme="dark"][data-palette="arctic-ice"] {
+    --primary: #22d3ee;           /* Bright cyan */
+    --primary-dark: #06b6d4;
+    --primary-light: #67e8f9;
+    --secondary: #38bdf8;         /* Bright sky */
+    --secondary-dark: #0ea5e9;
+    --accent: #a78bfa;            /* Bright violet */
+    --accent-dark: #8b5cf6;
+    --danger: #ff6b8a;
+    --danger-dark: #f43f5e;
+    --success: #2dd4bf;
+    --warning: #fbbf24;
+    --info: #22d3ee;
+}
+
+/* ===========================================
+   Enhanced Dark Mode Element Adjustments
+   =========================================== */
+
+/* Buttons with better contrast in dark mode */
+[data-theme="dark"] .btn-success,
+[data-theme="dark"] .btn.btn-success {
+    background-color: var(--primary) !important;
+    border-color: var(--primary) !important;
+    color: #1a1a1a !important; /* Dark text on bright button */
+    font-weight: 600;
+}
+
+[data-theme="dark"] .btn-success:hover {
+    background-color: var(--primary-light) !important;
+    border-color: var(--primary-light) !important;
+    box-shadow: 0 0 15px var(--primary);
+}
+
+[data-theme="dark"] .btn-info,
+[data-theme="dark"] .btn.btn-info {
+    background-color: var(--secondary) !important;
+    border-color: var(--secondary) !important;
+    color: #1a1a1a !important;
+    font-weight: 600;
+}
+
+[data-theme="dark"] .btn-info:hover {
+    background-color: var(--secondary-dark) !important;
+    box-shadow: 0 0 15px var(--secondary);
+}
+
+[data-theme="dark"] .btn-warning,
+[data-theme="dark"] .btn.btn-warning {
+    background-color: var(--accent) !important;
+    border-color: var(--accent) !important;
+    color: #1a1a1a !important;
+    font-weight: 600;
+}
+
+[data-theme="dark"] .btn-warning:hover {
+    background-color: var(--accent-dark) !important;
+    box-shadow: 0 0 15px var(--accent);
+}
+
+[data-theme="dark"] .btn-danger,
+[data-theme="dark"] .btn.btn-danger {
+    background-color: var(--danger) !important;
+    border-color: var(--danger) !important;
+    color: #1a1a1a !important;
+    font-weight: 600;
+}
+
+[data-theme="dark"] .btn-danger:hover {
+    background-color: var(--danger-dark) !important;
+    box-shadow: 0 0 15px var(--danger);
+}
+
+/* Text colors with better visibility */
+[data-theme="dark"] .text-success {
+    color: var(--success) !important;
+    text-shadow: 0 0 10px rgba(var(--success-rgb), 0.3);
+}
+
+[data-theme="dark"] .text-info {
+    color: var(--info) !important;
+}
+
+[data-theme="dark"] .text-warning {
+    color: var(--warning) !important;
+}
+
+[data-theme="dark"] .text-danger {
+    color: var(--danger) !important;
+}
+
+/* Background colors with glow effect */
+[data-theme="dark"] .bg-success {
+    background-color: var(--primary) !important;
+    color: #1a1a1a !important;
+    font-weight: 600;
+}
+
+[data-theme="dark"] .bg-info {
+    background-color: var(--info) !important;
+    color: #1a1a1a !important;
+    font-weight: 600;
+}
+
+[data-theme="dark"] .bg-warning {
+    background-color: var(--warning) !important;
+    color: #1a1a1a !important;
+    font-weight: 600;
+}
+
+[data-theme="dark"] .bg-danger {
+    background-color: var(--danger) !important;
+    color: #1a1a1a !important;
+    font-weight: 600;
+}
+
+/* Badges with enhanced visibility */
+[data-theme="dark"] .badge-success,
+[data-theme="dark"] .label-success {
+    background-color: var(--success) !important;
+    color: #1a1a1a !important;
+    box-shadow: 0 0 10px var(--success);
+}
+
+[data-theme="dark"] .badge-info,
+[data-theme="dark"] .label-info {
+    background-color: var(--info) !important;
+    color: #1a1a1a !important;
+    box-shadow: 0 0 10px var(--info);
+}
+
+[data-theme="dark"] .badge-warning,
+[data-theme="dark"] .label-warning {
+    background-color: var(--warning) !important;
+    color: #1a1a1a !important;
+    box-shadow: 0 0 10px var(--warning);
+}
+
+[data-theme="dark"] .badge-danger,
+[data-theme="dark"] .label-danger {
+    background-color: var(--danger) !important;
+    color: #1a1a1a !important;
+    box-shadow: 0 0 10px var(--danger);
+}
+
+/* Links with better visibility */
+[data-theme="dark"] a {
+    color: var(--primary);
+}
+
+[data-theme="dark"] a:hover {
+    color: var(--primary-light);
+    text-shadow: 0 0 8px var(--primary);
+}
+
+/* Alerts with enhanced contrast */
+[data-theme="dark"] .alert-success {
+    background-color: rgba(82, 214, 129, 0.2) !important;
+    border-color: var(--success) !important;
+    color: var(--success) !important;
+}
+
+[data-theme="dark"] .alert-info {
+    background-color: rgba(93, 173, 226, 0.2) !important;
+    border-color: var(--info) !important;
+    color: var(--info) !important;
+}
+
+[data-theme="dark"] .alert-warning {
+    background-color: rgba(251, 191, 36, 0.2) !important;
+    border-color: var(--warning) !important;
+    color: var(--warning) !important;
+}
+
+[data-theme="dark"] .alert-danger {
+    background-color: rgba(255, 107, 107, 0.2) !important;
+    border-color: var(--danger) !important;
+    color: var(--danger) !important;
+}
+
+/* Progress bars with glow */
+[data-theme="dark"] .progress-bar-success {
+    background-color: var(--success) !important;
+    box-shadow: 0 0 15px var(--success);
+}
+
+[data-theme="dark"] .progress-bar-info {
+    background-color: var(--info) !important;
+    box-shadow: 0 0 15px var(--info);
+}
+
+[data-theme="dark"] .progress-bar-warning {
+    background-color: var(--warning) !important;
+    box-shadow: 0 0 15px var(--warning);
+}
+
+[data-theme="dark"] .progress-bar-danger {
+    background-color: var(--danger) !important;
+    box-shadow: 0 0 15px var(--danger);
+}
+
+/* Panel headings with better visibility */
+[data-theme="dark"] .panel-success > .panel-heading {
+    background-color: var(--success) !important;
+    border-color: var(--success) !important;
+    color: #1a1a1a !important;
+    font-weight: 600;
+}
+
+[data-theme="dark"] .panel-info > .panel-heading {
+    background-color: var(--info) !important;
+    border-color: var(--info) !important;
+    color: #1a1a1a !important;
+    font-weight: 600;
+}
+
+[data-theme="dark"] .panel-warning > .panel-heading {
+    background-color: var(--warning) !important;
+    border-color: var(--warning) !important;
+    color: #1a1a1a !important;
+    font-weight: 600;
+}
+
+[data-theme="dark"] .panel-danger > .panel-heading {
+    background-color: var(--danger) !important;
+    border-color: var(--danger) !important;
+    color: #1a1a1a !important;
+    font-weight: 600;
+}
+
+/* Stock display colors with enhanced visibility */
+[data-theme="dark"] .text-success,
+[data-theme="dark"] [class*="UGX"] {
+    color: var(--success) !important;
+    font-weight: 600;
+}
+
+/* Subtle glow effect for important elements */
+[data-theme="dark"] .btn:focus,
+[data-theme="dark"] .form-control:focus {
+    box-shadow: 0 0 0 3px rgba(var(--primary-rgb), 0.3),
+                0 0 15px var(--primary);
+}
+
+/* Enhanced hover effects */
+[data-theme="dark"] .btn:not(.btn-default):hover {
+    transform: translateY(-2px);
+    transition: all 0.3s ease;
+}

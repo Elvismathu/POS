@@ -1,0 +1,278 @@
+/* ========================================
+   POS - Black Text & Icon Override
+   Changes all dark/gray text and icons to pure black
+   ======================================== */
+
+/* Base text colors */
+body {
+    color: #000000 !important;
+}
+
+/* Headings */
+h1, h2, h3, h4, h5, h6 {
+    color: #000000 !important;
+}
+
+h3 small, h4 small, h5 small {
+    color: #000000 !important;
+}
+
+/* Paragraphs and general text */
+p {
+    color: #000000 !important;
+}
+
+/* Links (when not styled with specific classes) */
+a {
+    color: #000000 !important;
+}
+
+/* Tables */
+table {
+    color: #000000 !important;
+}
+
+table thead th,
+table tbody td,
+table tfoot td {
+    color: #000000 !important;
+}
+
+.table {
+    color: #000000 !important;
+}
+
+.table th,
+.table td {
+    color: #000000 !important;
+}
+
+/* Labels and form text */
+label {
+    color: #000000 !important;
+}
+
+/* Icons - Font Awesome */
+.fa, i[class*="fa-"], i[class^="fa-"] {
+    color: #000000 !important;
+}
+
+/* Icon list and icon demos */
+.icon-list-demo i {
+    color: #000000 !important;
+}
+
+.icon-list-demo div p {
+    color: #000000 !important;
+}
+
+/* Product-specific elements */
+#product_sales,
+#product_list,
+#productsSold,
+#productList {
+    color: #000000 !important;
+}
+
+#product_sales td,
+#product_list td,
+#productsSold td,
+#productList td {
+    color: #000000 !important;
+}
+
+/* Spans and divs */
+span {
+    color: #000000 !important;
+}
+
+div {
+    color: #000000 !important;
+}
+
+/* List items */
+li {
+    color: #000000 !important;
+}
+
+/* Small text elements */
+small {
+    color: #000000 !important;
+}
+
+/* Card text */
+.card-box,
+.card-title,
+.card-body {
+    color: #000000 !important;
+}
+
+.card-box h1, .card-box h2, .card-box h3, 
+.card-box h4, .card-box h5, .card-box h6 {
+    color: #000000 !important;
+}
+
+/* Modal content */
+.modal-body,
+.modal-title,
+.modal-header {
+    color: #000000 !important;
+}
+
+/* Form inputs (text color inside inputs) */
+.form-control {
+    color: #000000 !important;
+}
+
+/* Navbar and navigation text */
+.navbar,
+.nav {
+    color: #000000 !important;
+}
+
+.navbar li,
+.nav li {
+    color: #000000 !important;
+}
+
+/* Dashboard numbers and statistics */
+.stats,
+.stats-number,
+.counter {
+    color: #000000 !important;
+}
+
+/* Override color palette text variables to black */
+[data-palette] {
+    --text-primary: #000000 !important;
+    --text-secondary: #000000 !important;
+}
+
+/* Text utility classes */
+.text-muted {
+    color: #000000 !important;
+}
+
+.text-dark {
+    color: #000000 !important;
+}
+
+/* Breadcrumb */
+.breadcrumb {
+    color: #000000 !important;
+}
+
+.breadcrumb li {
+    color: #000000 !important;
+}
+
+/* Dropdown menus */
+.dropdown-menu {
+    color: #000000 !important;
+}
+
+.dropdown-menu li,
+.dropdown-menu a {
+    color: #000000 !important;
+}
+
+/* Page title and headers */
+.page-title,
+.page-header {
+    color: #000000 !important;
+}
+
+/* Panel text */
+.panel {
+    color: #000000 !important;
+}
+
+.panel-heading,
+.panel-body,
+.panel-footer {
+    color: #000000 !important;
+}
+
+/* Tab content */
+.tab-content {
+    color: #000000 !important;
+}
+
+/* Alert text */
+.alert {
+    color: #000000 !important;
+}
+
+/* Widget text */
+.widget-panel {
+    color: #000000 !important;
+}
+
+/* Sidebar text */
+.sidebar,
+.sidebar-inner {
+    color: #000000 !important;
+}
+
+.sidebar li,
+.sidebar a {
+    color: #000000 !important;
+}
+
+/* Footer text */
+.footer {
+    color: #000000 !important;
+}
+
+/* Timeline text */
+.timeline {
+    color: #000000 !important;
+}
+
+/* List group items */
+.list-group-item {
+    color: #000000 !important;
+}
+
+/* Badge and label overrides (only text, not background) */
+.badge,
+.label {
+    color: #ffffff !important; /* Keep white text on colored badges */
+}
+
+/* Button text - keep appropriate for colored backgrounds */
+.btn {
+    /* Don't override button colors as they need contrast with backgrounds */
+}
+
+/* Chart and graph labels */
+.chart-label,
+.graph-label {
+    color: #000000 !important;
+}
+
+/* Input group addons */
+.input-group-addon {
+    color: #000000 !important;
+}
+
+/* Well component */
+.well {
+    color: #000000 !important;
+}
+
+/* Thumbnail text */
+.thumbnail {
+    color: #000000 !important;
+}
+
+/* Media object text */
+.media-heading,
+.media-body {
+    color: #000000 !important;
+}
+
+/* Jumbotron */
+.jumbotron {
+    color: #000000 !important;
+}

@@ -1,0 +1,60 @@
+appId: com.elvismathu.pos
+productName: POS
+copyright: Copyright © 2024 Elvismathu
+
+directories:
+  output: dist
+  buildResources: assets
+
+files:
+  - "**/*"
+  - "node_modules/chart.js/**"
+  - "!gulpfile.js"
+  - "!forge.config.js"
+  - "!jest.config.*"
+  - "!tests/**"
+  - "!screenshots/**"
+  - "!.git/**"
+  - "!notes.txt"
+  - "!TODO"
+  - "!*.md"
+  - "!yarn.lock"
+
+asar: true
+
+win:
+  icon: assets/images/icon.ico
+  target:
+    - target: nsis
+      arch: [x64]
+
+nsis:
+  oneClick: false
+  allowToChangeInstallationDirectory: true
+  installerIcon: assets/images/icon.ico
+  uninstallerIcon: assets/images/icon.ico
+  installerHeaderIcon: assets/images/icon.ico
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+  shortcutName: POS
+  artifactName: "POS-Setup-${version}.exe"
+
+mac:
+  icon: assets/images/icon.icns
+  category: public.app-category.business
+  target:
+    - target: dmg
+      arch: [x64, arm64]
+
+linux:
+  icon: assets/images/icon.png
+  category: Office
+  target:
+    - deb
+    - rpm
+
+publish:
+  provider: github
+  owner: Elvismathu
+  repo: pos
+  releaseType: draft
