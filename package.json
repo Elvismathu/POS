@@ -1,7 +1,7 @@
 {
   "name": "pos",
   "productName": "POS",
-  "version": "1.5.1",
+  "version": "1.6.0",
   "description": "Easy Point of Sale for Pharmacies",
   "author": "Elvismathu",
   "website": "",
@@ -9,20 +9,6 @@
   "license": "MIT",
   "private": true,
   "main": "start.js",
-  "build": {
-    "appId": "com.elvismathu.pos",
-    "directories": {
-      "buildResources": "assets"
-    },
-    "publish": [
-      {
-        "provider": "github",
-        "owner": "Elvismathu",
-        "repo": "pos",
-        "releaseType": "draft"
-      }
-    ]
-  },
   "dependencies": {
     "@electron/asar": "^3.2.7",
     "@electron/remote": "^2.0.9",
@@ -73,7 +59,20 @@
     "make-win": "electron-forge make --platform win32",
     "build:win": "electron-builder --win --x64",
     "build:mac": "electron-builder --mac",
-    "build:linux": "electron-builder --linux"
+    "build:linux": "electron-builder --linux",
+    "build:assets": "node scripts/build-assets.js",
+    "prestart": "npm run build:assets",
+    "prestart-dev": "npm run build:assets",
+    "prebuild:win": "npm run build:assets",
+    "prebuild:mac": "npm run build:assets",
+    "prebuild:linux": "npm run build:assets",
+    "test:link": "node tests/sync.integration.js",
+    "dist:win": "electron-builder --win --x64 --publish never",
+    "dist:mac": "electron-builder --mac --publish never",
+    "dist:linux": "electron-builder --linux --publish never",
+    "predist:win": "npm run build:assets",
+    "predist:mac": "npm run build:assets",
+    "predist:linux": "npm run build:assets"
   },
   "browserslist": {
     "production": [
@@ -117,7 +116,9 @@
     "nodemon": "^3.0.1",
     "path": "^0.12.7",
     "ts-node": "^10.9.2",
-    "electron-builder": "^24.13.3"
+    "electron-builder": "^24.13.3",
+    "clean-css": "^5.3.3",
+    "uglify-js": "^3.19.3"
   },
   "homepage": "https://github.com/Elvismathu/pos",
   "repository": {

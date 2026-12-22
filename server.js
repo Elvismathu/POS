@@ -45,10 +45,13 @@ express.use("/api/users", require("./api/users"));
 express.use("/api", require("./api/transactions"));
 express.use("/analytics", require("./api/analytics"));
 express.use("/system", require("./api/system"));
+express.use("/api/sync", require("./sync/routes"));
 
 server.listen(PORT, () => {
     process.env.PORT = server.address().port;
     console.log("Listening on PORT", process.env.PORT);
+    // POS Link: replication between linked copies of the app
+    require("./sync/service").start().catch((e) => console.error("POS Link failed to start:", e));
 });
 
 /**

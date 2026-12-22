@@ -266,17 +266,15 @@ app.decrementInventory = function (products) {
                 if (!product || !product.quantity) {
                     callback();
                 } else {
-                    let updatedQuantity =
-                        parseInt(product.quantity) -
-                        parseInt(transactionProduct.quantity);
-
+                    // $inc is atomic, so a sale and a stock movement arriving
+                    // from a linked device at the same moment cannot overwrite each other.
                     inventoryDB.update(
                         {
                             _id: parseInt(product._id),
                         },
                         {
-                            $set: {
-                                quantity: updatedQuantity,
+                            $inc: {
+                                quantity: -parseInt(transactionProduct.quantity),
                             },
                         },
                         {},

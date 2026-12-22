@@ -41,6 +41,9 @@ function stores() {
     categories:   make('categories.db'),
     settings:     make('settings.db'),
     users:        make('users.db'),
+    // used by the POS Link replication layer (sync/replica.js)
+    stockmoves:   make('stockmoves.db'),
+    tombstones:   make('tombstones.db'),
   };
 
   return _stores;
@@ -54,6 +57,7 @@ function stores() {
 module.exports = new Proxy({}, {
   get: function (_, key) {
     if (key === '_reset') return _reset;
+    if (key === '_internal') return function () { return { stores: stores() }; };
     return stores()[key];
   }
 });
@@ -64,7 +68,11 @@ module.exports = new Proxy({}, {
  * default admin. Called by system.js so the live stores are actually cleared
  * (not just the disk files, which the running process would never re-read).
  */
-function _reset(callback) {
+function _reset(callback0) {
+  // A reset only empties THIS computer; linked devices keep their data.
+  const replica = require('../sync/replica');
+  replica.setSuppress(true);
+  const callback = function (e) { replica.setSuppress(false); callback0(e); };
   const s = stores();
   const bcrypt = require('bcryptjs');
   let pending = 5; // non-users stores to wipe

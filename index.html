@@ -1,308 +1,61 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>POS</title>
     <link href="assets/dist/css/bundle.min.css" rel="stylesheet" type="text/css" />
-    <link href="assets/css/color-palettes.css" rel="stylesheet" type="text/css" />
-    <link href="assets/css/integrated-buttons.css" rel="stylesheet" type="text/css" />
-    <link href="assets/css/black-text-override.css" rel="stylesheet" type="text/css" />
 </head>
 
 <body>
     <div class="splash loading">
-        <span style="font-size:28px;font-weight:900;letter-spacing:4px;color:#5cb85c;">POS<span style="font-size:12px;vertical-align:super;">●</span></span>
-        <h1 class="pull-right pt-3"><i class="fa fa-spinner fa-spin"></i> Please wait...</h1>
+        <div class="splash-mark"><svg viewBox="0 0 48 48" aria-hidden="true"><g transform="rotate(-40 24 24)"><rect x="4" y="15" width="40" height="18" rx="9" fill="var(--accent)"/><path d="M24 15h11a9 9 0 0 1 0 18H24z" fill="var(--accent-2)"/><path d="M12 20.5h6" stroke="#fff" stroke-opacity=".55" stroke-width="2.4" stroke-linecap="round"/></g></svg></div>
+        <div class="splash-text"><i class="fa fa-spinner fa-spin"></i> One moment…</div>
     </div>
     <div id="login">
-
-        <!-- Background: tiled medical cross SVG pattern + dark radial overlay -->
-        <div class="pos-bg"><div class="pos-bg-overlay"></div></div>
-
-        <!-- Glassmorphism login card -->
-        <div class="pos-glass-card">
-
-            <!-- Brand -->
-            <div class="pos-brand">
-                <div class="pos-cross-badge">
-                    <svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
-                        <rect x="15" y="4"  width="10" height="32" rx="3.5" fill="#4ade80"/>
-                        <rect x="4"  y="15" width="32" height="10" rx="3.5" fill="#4ade80"/>
-                    </svg>
-                </div>
-                <div class="pos-wordmark">POS<span class="pos-dot">&#9679;</span></div>
-                <div class="pos-tagline">Pharmacy Point of Sale</div>
+        <div class="lg-foil" aria-hidden="true"></div>
+        <section class="lg-hero" aria-hidden="true">
+            <svg class="lg-capsule" viewBox="0 0 400 400"><g transform="rotate(-38 200 200)"><rect x="20" y="130" width="360" height="140" rx="70" fill="var(--accent)"/><path d="M200 130h110a70 70 0 0 1 0 140H200z" fill="var(--accent-2)"/><path d="M70 172h74" stroke="#fff" stroke-opacity=".5" stroke-width="14" stroke-linecap="round"/><path d="M215 172h60" stroke="#fff" stroke-opacity=".5" stroke-width="14" stroke-linecap="round"/></g></svg>
+            <div class="lg-strip"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        </section>
+        <main class="lg-card">
+            <div class="lg-brand">
+                <div class="lg-wordmark">POS</div>
+                <div class="lg-tag">Pharmacy point of sale</div>
             </div>
-
-            <!-- Error banner (inline, no popup) -->
             <div class="pos-error" id="pos-error-banner">
                 <i class="fa fa-exclamation-circle"></i>
                 <span id="pos-error-text">Incorrect username or password.</span>
             </div>
-
-            <!-- Form -->
             <form id="account" class="pos-form" autocomplete="off">
-
-                <!-- Username -->
-                <div class="pos-field">
-                    <span class="pos-field-icon">
-                        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" width="17" height="17">
-                            <circle cx="12" cy="8" r="4" stroke="currentColor" stroke-width="1.8"/>
-                            <path d="M4 20c0-4 3.6-7 8-7s8 3 8 7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
-                        </svg>
+                <label class="pos-field">
+                    <span class="pos-field-label">Username</span>
+                    <input type="text" name="username" placeholder="e.g. admin" class="pos-input" id="pos-username" autocomplete="username"/>
+                </label>
+                <label class="pos-field">
+                    <span class="pos-field-label">Password</span>
+                    <span class="pos-pass">
+                        <input type="password" name="password" placeholder="Your password" class="pos-input" id="pos-password" autocomplete="current-password"/>
+                        <button type="button" class="pos-eye" id="pos-eye-btn" tabindex="-1" title="Show or hide"><i class="fa fa-eye-slash" id="pos-eye-icon"></i></button>
                     </span>
-                    <input type="text" name="username" placeholder="Username"
-                           class="pos-input" id="pos-username" autocomplete="username"/>
-                </div>
-
-                <!-- Password -->
-                <div class="pos-field">
-                    <span class="pos-field-icon">
-                        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" width="17" height="17">
-                            <rect x="5" y="11" width="14" height="10" rx="2" stroke="currentColor" stroke-width="1.8"/>
-                            <path d="M8 11V7a4 4 0 1 1 8 0v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
-                        </svg>
-                    </span>
-                    <input type="password" name="password" placeholder="Password"
-                           class="pos-input" id="pos-password" autocomplete="current-password"/>
-                    <button type="button" class="pos-eye" id="pos-eye-btn" tabindex="-1">
-                        <i class="fa fa-eye-slash" id="pos-eye-icon"></i>
-                    </button>
-                </div>
-
+                </label>
                 <button type="submit" class="pos-submit" id="pos-submit-btn">
-                    <span class="pos-submit-label">Sign In</span>
+                    <span class="pos-submit-label">Sign in</span>
                     <i class="fa fa-arrow-right pos-btn-arrow"></i>
                 </button>
             </form>
-
-
-        </div>
-        <!-- Full-screen transition overlay (hides reload stutter) -->
+        </main>
         <div id="pos-transition-overlay">
             <div class="pos-transition-inner">
-                <div class="pos-loader-cross">
-                    <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
-                        <rect class="ptc-bar ptc-v" x="18" y="4"  width="12" height="40" rx="4" fill="#4ade80"/>
-                        <rect class="ptc-bar ptc-h" x="4"  y="18" width="40" height="12" rx="4" fill="#4ade80"/>
-                    </svg>
-                </div>
-                <div class="pos-loader-text">Loading&hellip;</div>
+                <div class="pos-loader-cross"><svg viewBox="0 0 48 48" aria-hidden="true"><g transform="rotate(-40 24 24)"><rect x="4" y="15" width="40" height="18" rx="9" fill="var(--accent)"/><path d="M24 15h11a9 9 0 0 1 0 18H24z" fill="var(--accent-2)"/><path d="M12 20.5h6" stroke="#fff" stroke-opacity=".55" stroke-width="2.4" stroke-linecap="round"/></g></svg></div>
+                <div class="pos-loader-text">Opening the counter…</div>
             </div>
         </div>
     </div>
 
-    <style>
-    /* ══ LOGIN ═══════════════════════════════════════════════════════════════ */
-
-    #login {
-        position: fixed; inset: 0;
-        display: flex; align-items: center; justify-content: center;
-        z-index: 9999; overflow: hidden;
-    }
-
-    /* ── Medical cross tiled background ─────────────────────────────────── */
-    .pos-bg {
-        position: absolute; inset: 0;
-        background-color: #0a1f12;
-        /* Inline SVG cross tile: 80×80, subtle green crosses */
-        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80' viewBox='0 0 80 80'%3E%3Crect x='31' y='14' width='18' height='52' rx='5' fill='%2322c55e' fill-opacity='0.11'/%3E%3Crect x='14' y='31' width='52' height='18' rx='5' fill='%2322c55e' fill-opacity='0.11'/%3E%3C/svg%3E");
-        background-size: 80px 80px;
-    }
-    /* Radial overlay: darkens edges, lighter in centre behind the card */
-    .pos-bg-overlay {
-        position: absolute; inset: 0;
-        background:
-            radial-gradient(ellipse 65% 65% at 50% 50%,
-                rgba(10, 50, 22, 0.45) 0%,
-                rgba(6,  28, 13, 0.80) 55%,
-                rgba(3,  14,  7, 0.96) 100%);
-    }
-
-    /* ── Glass card ─────────────────────────────────────────────────────── */
-    .pos-glass-card {
-        position: relative; z-index: 10;
-        width: 400px;
-        /* Glass: semi-transparent warm-white tinted with a touch of green */
-        background: rgba(230, 245, 235, 0.11);
-        backdrop-filter: blur(26px) saturate(1.6) brightness(1.1);
-        -webkit-backdrop-filter: blur(26px) saturate(1.6) brightness(1.1);
-        border-radius: 20px;
-        border-top:    1px solid rgba(255, 255, 255, 0.26);
-        border-left:   1px solid rgba(255, 255, 255, 0.18);
-        border-right:  1px solid rgba(74, 222, 128, 0.14);
-        border-bottom: 1px solid rgba(74, 222, 128, 0.10);
-        padding: 44px 40px 36px;
-        box-shadow:
-            0 2px  2px  rgba(0,0,0,.08),
-            0 8px  20px rgba(0,0,0,.25),
-            0 20px 60px rgba(0,0,0,.40),
-            inset 0 1px 0 rgba(255,255,255,.20),
-            inset 0 0 40px rgba(74,222,128,.02);
-        animation: glassIn .5s cubic-bezier(.16,1,.3,1) both;
-    }
-    @keyframes glassIn {
-        from { opacity:0; transform:translateY(28px) scale(.97); }
-        to   { opacity:1; transform:translateY(0) scale(1); }
-    }
-
-    /* ── Brand ──────────────────────────────────────────────────────────── */
-    .pos-brand { text-align:center; margin-bottom:28px; }
-
-    .pos-cross-badge {
-        width:58px; height:58px; border-radius:16px;
-        background: rgba(74,222,128,.10);
-        border: 1px solid rgba(74,222,128,.28);
-        display:flex; align-items:center; justify-content:center;
-        margin: 0 auto 14px;
-        box-shadow: 0 0 22px rgba(74,222,128,.16), inset 0 1px 0 rgba(255,255,255,.10);
-    }
-    .pos-cross-badge svg { width:32px; height:32px; }
-
-    .pos-wordmark {
-        font-size:36px; font-weight:900; letter-spacing:5px;
-        color:#f0fdf4; line-height:1;
-        text-shadow: 0 0 28px rgba(74,222,128,.30);
-    }
-    .pos-dot {
-        color:#4ade80; font-size:13px;
-        vertical-align:super; margin-left:1px;
-        display:inline-block;
-        text-shadow: 0 0 10px rgba(74,222,128,.85);
-        animation: blink-dot 2.6s ease-in-out infinite;
-    }
-    @keyframes blink-dot {
-        0%,100% { opacity:1; }
-        46%,54% { opacity:.12; }
-    }
-    .pos-tagline {
-        color:rgba(240,253,244,.40); font-size:11px;
-        letter-spacing:2.5px; text-transform:uppercase; margin-top:6px;
-    }
-
-    /* ── Error banner ───────────────────────────────────────────────────── */
-    .pos-error {
-        display:none; align-items:center; gap:9px;
-        background:rgba(220,53,69,.15);
-        border:1px solid rgba(220,53,69,.36);
-        border-radius:10px; padding:10px 14px;
-        margin-bottom:14px;
-        color:#fca5a5; font-size:13px;
-    }
-    .pos-error.visible { display:flex; animation:shakeErr .4s ease; }
-    @keyframes shakeErr {
-        0%,100% { transform:translateX(0); }
-        20%     { transform:translateX(-7px); }
-        40%     { transform:translateX(7px); }
-        60%     { transform:translateX(-4px); }
-        80%     { transform:translateX(4px); }
-    }
-
-    /* ── Fields ─────────────────────────────────────────────────────────── */
-    .pos-form { display:flex; flex-direction:column; gap:13px; }
-    .pos-field { position:relative; }
-
-    .pos-field-icon {
-        position:absolute; left:13px; top:50%; transform:translateY(-50%);
-        color:rgba(255,255,255,.32); pointer-events:none;
-        display:flex; align-items:center; justify-content:center;
-        transition:color .2s;
-    }
-    .pos-field:focus-within .pos-field-icon { color:#4ade80; }
-
-    .pos-input {
-        width:100%; padding:13px 44px;
-        background:rgba(255,255,255,.07);
-        border:1.5px solid rgba(255,255,255,.12);
-        border-radius:11px; color:#f0fdf4; font-size:14px;
-        outline:none; box-sizing:border-box;
-        caret-color:#4ade80;
-        transition:border-color .2s, background .2s, box-shadow .2s;
-    }
-    .pos-input::placeholder { color:rgba(255,255,255,.26); }
-    .pos-input:focus {
-        border-color:rgba(74,222,128,.55);
-        background:rgba(74,222,128,.06);
-        box-shadow:0 0 0 3px rgba(74,222,128,.10);
-    }
-    .pos-input.pos-input-error {
-        border-color:rgba(220,53,69,.55) !important;
-        box-shadow:0 0 0 3px rgba(220,53,69,.09) !important;
-    }
-
-    /* eye toggle */
-    .pos-eye {
-        position:absolute; right:12px; top:50%; transform:translateY(-50%);
-        background:none; border:none; cursor:pointer; padding:4px;
-        color:rgba(255,255,255,.25); font-size:13px;
-        transition:color .2s;
-    }
-    .pos-eye:hover { color:rgba(255,255,255,.65); }
-
-    /* ── Submit button ──────────────────────────────────────────────────── */
-    .pos-submit {
-        margin-top:6px; width:100%; padding:13px 20px;
-        background:linear-gradient(135deg, #22c55e 0%, #16a34a 100%);
-        border:none; border-radius:11px;
-        color:#fff; font-size:15px; font-weight:700;
-        cursor:pointer; letter-spacing:.5px;
-        display:flex; align-items:center; justify-content:center; gap:10px;
-        transition:opacity .2s, transform .15s, box-shadow .2s;
-        box-shadow:0 4px 20px rgba(34,197,94,.28),
-                   inset 0 1px 0 rgba(255,255,255,.18);
-    }
-    .pos-submit:hover:not(:disabled) {
-        opacity:.91; transform:translateY(-1px);
-        box-shadow:0 8px 28px rgba(34,197,94,.42),
-                   inset 0 1px 0 rgba(255,255,255,.18);
-    }
-    .pos-submit:active  { transform:translateY(0); }
-    .pos-submit:disabled { opacity:.55; cursor:not-allowed; }
-    .pos-btn-arrow { transition:transform .2s; }
-    .pos-submit:hover:not(:disabled) .pos-btn-arrow { transform:translateX(5px); }
-
-
-
-    /* ── Sign-in transition overlay ─────────────────────────────────────── */
-    #pos-transition-overlay {
-        position: fixed; inset: 0; z-index: 99999;
-        background: #0a1f12;
-        display: flex; align-items: center; justify-content: center;
-        opacity: 0; pointer-events: none;
-        transition: opacity .35s ease;
-    }
-    #pos-transition-overlay.pos-overlay-in {
-        opacity: 1; pointer-events: all;
-    }
-    .pos-transition-inner { text-align: center; }
-    .pos-loader-cross {
-        width: 64px; height: 64px; margin: 0 auto 18px;
-        animation: cross-pulse 1.1s ease-in-out infinite;
-    }
-    .pos-loader-cross svg { width: 64px; height: 64px; }
-    .ptc-v { transform-origin: 24px 24px; animation: bar-v 1.1s ease-in-out infinite; }
-    .ptc-h { transform-origin: 24px 24px; animation: bar-h 1.1s ease-in-out infinite; }
-    @keyframes bar-v {
-        0%,100% { opacity:.4; transform: scaleY(.7); }
-        50%     { opacity:1;  transform: scaleY(1); }
-    }
-    @keyframes bar-h {
-        0%,100% { opacity:1;  transform: scaleX(1); }
-        50%     { opacity:.4; transform: scaleX(.7); }
-    }
-    @keyframes cross-pulse {
-        0%,100% { filter: drop-shadow(0 0 8px rgba(74,222,128,.4)); }
-        50%     { filter: drop-shadow(0 0 22px rgba(74,222,128,.9)); }
-    }
-    .pos-loader-text {
-        color: rgba(240,253,244,.45); font-size: 13px; letter-spacing: 2px;
-        text-transform: uppercase;
-    }
-    </style>
-
     <script>
-    /* ── Login interactions ─────────────────────────────────────────────── */
+    /* Login interactions */
     (function () {
         var eyeBtn  = document.getElementById('pos-eye-btn');
         var eyeIcon = document.getElementById('pos-eye-icon');
@@ -339,72 +92,49 @@
     })();
     </script>
     <div id="main_app">
-        <div class="container">
-            <div class="row">
-                <div class="col-md-6">
-                    <div class="button-list pull-left m-t-15 m-l-10">
-                        <div class="btn-group p_one">
-                            <button id="productModal" data-toggle="modal" data-target="#Products" type="button" class="btn btn-success waves-effect waves-light">
-                                <span class="btn-label"><i class="  glyphicon glyphicon-barcode"></i> </span> Products
-                            </button>
-                            <button id="newProductModal" data-toggle="modal" data-target="#newProduct" type="button" class="btn btn-warning waves-effect waves-light">
-                                <i class="fa fa-plus"></i>
-                            </button>
-                        </div>
-                        <div class="btn-group p_two">
-                            <button id="categoryModal" data-toggle="modal" data-target="#Categories" type="button" class="btn btn-success waves-effect waves-light">
-                                <span class="btn-label"><i class="glyphicon glyphicon-th"></i> </span> Categories
-                            </button>
-                            <button id="newCategoryModal" data-toggle="modal" data-target="#newCategory" type="button" class="btn btn-warning waves-effect waves-light">
-                                <i class="fa fa-plus"></i>
-                            </button>
-                        </div>
-                        <button id="viewRefOrders" data-toggle="modal" data-target="#holdOrdersModal" type="button" class="btn btn-info waves-effect waves-light">
-                            <span class="btn-label"><i class="fa fa-shopping-basket"></i> </span> Open Tabs
-                        </button>
-                        <button id="viewCustomerOrders" data-toggle="modal" data-target="#customerModal" type="button" onclick="$(this).getCustomerOrders()" class="btn btn-info waves-effect waves-light">
-                            <span class="btn-label"><i class="fa fa-shopping-cart"></i></span> Orders
-                        </button>
-                    </div>
+        <aside id="rail" aria-label="Main">
+            <div class="rail-brand" title="POS"><svg viewBox="0 0 48 48" aria-hidden="true"><g transform="rotate(-40 24 24)"><rect x="4" y="15" width="40" height="18" rx="9" fill="var(--accent)"/><path d="M24 15h11a9 9 0 0 1 0 18H24z" fill="var(--accent-2)"/><path d="M12 20.5h6" stroke="#fff" stroke-opacity=".55" stroke-width="2.4" stroke-linecap="round"/></g></svg></div>
+            <nav class="rail-main">
+                <button id="pointofsale" type="button" class="rail-item active" title="Counter (sell)"><span class="rail-ico"><i class="fa fa-th-large"></i></span><span class="rail-label">Counter</span></button>
+                <button id="transactions" type="button" class="rail-item p_three" title="Sales ledger"><span class="rail-ico"><i class="fa fa-list-alt"></i></span><span class="rail-label">Ledger</span></button>
+                <div class="rail-sep"></div>
+                <div class="rail-pair p_one">
+                    <button id="productModal" data-toggle="modal" data-target="#Products" type="button" class="rail-item" title="Products on the shelf"><span class="rail-ico"><svg class="mi" viewBox="0 0 24 24" aria-hidden="true">Medicines', 'strip pack blister tablets', '<rect x="3" y="4.5" width="18" height="15" rx="3"/><circle class="t" cx="8.2" cy="9.4" r="2"/><circle class="t" cx="15.8" cy="9.4" r="2"/><circle class="t" cx="8.2" cy="14.8" r="2"/><circle class="t" cx="15.8" cy="14.8" r="2"/></svg></span><span class="rail-label">Shelf</span></button>
+                    <button id="newProductModal" data-toggle="modal" data-target="#newProduct" type="button" class="rail-plus" title="Add product"><i class="fa fa-plus"></i></button>
                 </div>
-                <div class="col-md-6">
-                    <div class="button-list m-t-15">
-                        <button id="settings" data-toggle="modal" data-target="#settingsModal" type="button" class="btn btn-success waves-effect waves-light p_five">
-                            <i class="glyphicon glyphicon-cog"></i>
-                        </button>
-                        <button id="view-analytics" type="button" class="btn btn-info waves-effect waves-light" title="View Analytics" data-toggle="modal" data-target="#analyticsModal">
-                            <i class="fa fa-bar-chart"></i>
-                        </button>
-                        <button id="palette-selector-btn-main" data-toggle="modal" data-target="#palette-selector-modal" type="button" class="btn btn-success waves-effect waves-light" title="Change Color Palette">
-                            <img src="assets/images/palette-icon.png" alt="Palette" style="width: 20px; height: 20px; vertical-align: middle;">
-                        </button>
-                        <button id="transactions" type="button" class="btn btn-success waves-effect waves-light p_three">
-                            <span class="btn-label"><i class="  glyphicon glyphicon-credit-card"></i> </span>
-                            Transactions
-                        </button>
-                        <button id="pointofsale" type="button" class="btn btn-success waves-effect waves-light">
-                            <span class="btn-label"><i class="  glyphicon glyphicon-shopping-cart"></i> </span> Point of
-                            Sale
-                        </button>
-                        <div class="btn-group p_four">
-                            <button id="usersModal" data-toggle="modal" data-target="#Users" type="button" class="btn btn-success waves-effect waves-light">
-                                <span class="btn-label"><i class="  glyphicon glyphicon-user"></i> </span> Users
-                            </button>
-                            <button id="add-user" data-toggle="modal" type="button" class="btn btn-warning waves-effect waves-light">
-                                <i class="fa fa-plus"></i>
-                            </button>
-                        </div>
-                        <button type="button" title="My Profile" class="btn btn-default waves-effect waves-light" id="cashier">
-                            <span class="btn-label"><i class="glyphicon glyphicon-user"></i> </span> <span id="loggedin-user"></span>
-                        </button>
-                        <button id="log-out" type="button" class="btn btn-warning waves-effect waves-light">
-                            <i class="glyphicon glyphicon-log-out"></i> <span>Log out</span>
-                        </button>
-                    </div>
+                <div class="rail-pair p_two">
+                    <button id="categoryModal" data-toggle="modal" data-target="#Categories" type="button" class="rail-item" title="Categories"><span class="rail-ico"><svg class="mi" viewBox="0 0 24 24" aria-hidden="true">Medicines', 'cream jar balm lotion', '<rect x="4.5" y="4.5" width="15" height="4.5" rx="1.3"/><path class="t" d="M5.5 9h13v8.5a2.5 2.5 0 0 1-2.5 2.5H8a2.5 2.5 0 0 1-2.5-2.5z"/><path d="M9 14h6"/></svg></span><span class="rail-label">Categories</span></button>
+                    <button id="newCategoryModal" data-toggle="modal" data-target="#newCategory" type="button" class="rail-plus" title="Add category"><i class="fa fa-plus"></i></button>
                 </div>
+                <button id="viewRefOrders" data-toggle="modal" data-target="#holdOrdersModal" type="button" class="rail-item" title="Orders on hold"><span class="rail-ico"><i class="fa fa-hand-paper-o"></i></span><span class="rail-label">On hold</span></button>
+                <button id="viewCustomerOrders" data-toggle="modal" data-target="#customerModal" type="button" onclick="$(this).getCustomerOrders()" class="rail-item" title="Customer orders"><span class="rail-ico"><i class="glyphicon glyphicon-user"></i></span><span class="rail-label">Customers</span></button>
+                <div class="rail-sep"></div>
+                <button id="view-analytics" type="button" class="rail-item" title="Analytics" data-toggle="modal" data-target="#analyticsModal"><span class="rail-ico"><i class="fa fa-bar-chart"></i></span><span class="rail-label">Insights</span></button>
+                <button id="link-open" type="button" class="rail-item" title="Link other computers" data-toggle="modal" data-target="#linkModal"><span class="rail-ico"><svg class="mi" viewBox="0 0 24 24" aria-hidden="true">Body systems', 'contraceptive family planning pill pack birth control', '<circle class="t" cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.2"/><circle cx="12" cy="5.8" r="1.1" fill="currentColor" stroke="none"/><circle cx="16.8" cy="8.3" r="1.1" fill="currentColor" stroke="none"/><circle cx="17.9" cy="13.5" r="1.1" fill="currentColor" stroke="none"/><circle cx="14.6" cy="17.6" r="1.1" fill="currentColor" stroke="none"/><circle cx="9.4" cy="17.6" r="1.1" fill="currentColor" stroke="none"/><circle cx="6.1" cy="13.5" r="1.1" fill="currentColor" stroke="none"/><circle cx="7.2" cy="8.3" r="1.1" fill="currentColor" stroke="none"/></svg><i id="link-dot" class="link-dot"></i></span><span class="rail-label">Link</span></button>
+            </nav>
+            <div class="rail-foot">
+                <button id="usersModal" data-toggle="modal" data-target="#Users" type="button" class="rail-mini p_four" title="Team"><i class="fa fa-users"></i></button>
+                <button id="add-user" data-toggle="modal" type="button" class="rail-mini p_four" title="Add team member"><i class="fa fa-user-plus"></i></button>
+                <button id="settings" data-toggle="modal" data-target="#settingsModal" type="button" class="rail-mini p_five" title="Settings"><i class="fa fa-cog"></i></button>
+                <button id="palette-selector-btn-main" data-toggle="modal" data-target="#palette-selector-modal" type="button" class="rail-mini" title="Colourway"><i class="fa fa-adjust"></i></button>
+                <button type="button" title="My profile" class="rail-me" id="cashier"><span class="rail-avatar"><i class="fa fa-user"></i></span><span id="loggedin-user" class="rail-me-name"></span></button>
+                <button id="log-out" type="button" class="rail-mini rail-out" title="Log out"><i class="fa fa-sign-out"></i></button>
             </div>
+        </aside>
+
+        <div id="stage">
+            <header id="topbar">
+                <div class="tb-store">
+                    <h1 id="store-name">POS</h1>
+                    <span id="store-date" class="tb-date"></span>
+                </div>
+                <div class="tb-right">
+                    <button id="link-chip" class="link-chip off" type="button" data-toggle="modal" data-target="#linkModal" title="Link status"><i class="link-chip-dot"></i><span id="link-chip-text">Link off</span></button>
+                </div>
+            </header>
+            <main id="views">
             <div id="transactions_view">
-                <div class="container">
+                <div class="ledger">
                     <div class="row text-center m-t-20" id="totals">
                         <div id="total_sales" class="col-md-3 py-2 bg-success">
                             <h5>SALES</h5>
@@ -507,101 +237,64 @@
                     </div>
                 </div>
             </div>
-            <div id="pos_view">
-                <div class="row m-t-20">
-                    <div class="col-md-6">
-                        <div class="card-box" id="card-box">
-                            <div class="col-md-12">
-                                <div class="row">
-                                    <div class="col-md-10">
-                                        <div class="input-group">
-                                            <select name="" id="customer" class="form-control">
-                                            </select>
-                                            <span class="input-group-btn">
-                                                <button id="newCustomerModal" data-toggle="modal" data-target="#newCustomer" class="btn btn-success"><i class="fa fa-plus"></i></button>
-                                            </span>
-                                        </div>
-                                    </div>
-                                    <div class="col-md-10 m-t-5">
-                                        <form action="" id="searchBarCode">
-                                            <div class="input-group">
-                                                <input type="text" required id="skuCode" name="skuCode" class="form-control number-input" placeholder="Scan barcode or type the number then hit enter" aria-label="barcode" aria-describedby="basic-addon2">
-                                                <span class="input-group-btn">
-                                                    <button type="submit" class="btn btn-default search-barcode-btn"><i class="glyphicon glyphicon-ok"></i></button>
-                                                </span>
-                                            </div>
-                                        </form>
-                                    </div>
-                                </div>
-                                <div class="row p-t-10" id="cartTable">
-                                    <div class="card-box">
-                                        <div class="card-title">
-                                            <div class="row">
-                                                <div class="col-md-1"><strong>#</strong></div>
-                                                <div class="col-md-3"><strong>Item</strong></div>
-                                                <div class="col-md-3"><strong>Qty</strong></div>
-                                                <div class="col-md-3"><strong>Price</strong></div>
-                                                <div class="col-md-1"><button onclick="$(this).cancelOrder()" class="btn btn-light btn-xs"><i class="fa fa-times"></i></button>
-                                                </div>
-                                            </div>
-                                        </div>
-                                        <div class="card-body"></div>
-                                    </div>
-                                </div>
-                            </div>
-                            <hr>
-                            <div class="m-t-5">
-                                <div class="row">
-                                    <div class="col-md-3">Total Item(s)</div>
-                                    <div class="col-md-3">: <span id="total">0</span>
-                                    </div>
-                                    <div class="col-md-3">Price :</div>
-                                    <div class="col-md-3">: <span id="price">0.0</span></div>
-                                </div>
-                                <div class="row">
-                                    <div class="col-md-3">Discount</div>
-                                    <div class="col-md-3"><input class="form-control" type="number" id="inputDiscount" minimum="0" placeholder="amount" oninput="$(this).calculateCart();"></div>
-                                    <div class="col-md-3">Gross Price (inc <span id="taxInfo"></span>% Tax)</div>
-                                    <div class="col-md-3">
-                                        <h3 id="gross_price">0.00</h3>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="button-list pull-right">
-                                <button onclick="$(this).submitDueOrder(3);" type="button" class="btn btn-info waves-effect waves-light">
-                                    <i class="fa fa-print"></i>
-                                </button>
-                                <button onclick="$(this).cancelOrder()" type="button" class="btn btn-danger waves-effect waves-light">
-                                    <span class="btn-label"><i class="fa fa-ban"></i></span>Cancel
-                                </button>
-                                <button type="button" id="hold" class="btn btn-info waves-effect waves-light">
-                                    <span class="btn-label"><i class="fa fa-hand-paper-o"></i></span>Hold
-                                </button>
-                                <button type="button" id="payButton" class="btn btn-success waves-effect waves-light">
-                                    <span class="btn-label"><i class="fa fa-money"></i></span>Pay
-                                </button>
-                            </div>
-                            <hr>
+                <div id="pos_view">
+                    <section class="shelf" aria-label="Products">
+                        <div class="shelf-head">
+                            <label class="search-field">
+                                <i class="fa fa-search"></i>
+                                <input type="text" id="search" placeholder="Search by name or barcode" autocomplete="off">
+                            </label>
+                            <select id="categories" class="sr-only" aria-hidden="true" tabindex="-1"></select>
                         </div>
-                    </div>
-                    <div class="col-md-6">
-                        <div class="card-box">
-                            <div class="row">
-                                <div class="col-md-6">
-                                    <input type="text" id="search" class="form-control" placeholder="Search product by name or sku">
+                        <div id="drawer-strip" class="drawer-strip" role="tablist" aria-label="Categories"></div>
+                        <div id="parent" class="shelf-grid"></div>
+                    </section>
+
+                    <section class="slip-wrap" aria-label="Dispensing slip">
+                        <div class="slip" id="card-box">
+                            <div class="slip-head">
+                                <div>
+                                    <div class="slip-kicker">Dispensing slip</div>
+                                    <div id="slip-no" class="slip-no">New order</div>
                                 </div>
-                                <div class="col-md-6">
-                                    <select id="categories" class="form-control">
-                                    </select>
+                                <button onclick="$(this).cancelOrder()" type="button" class="slip-clear" title="Clear all items"><i class="fa fa-trash-o"></i><span>Clear</span></button>
+                            </div>
+                            <div class="slip-who">
+                                <div class="input-group">
+                                    <select name="" id="customer" class="form-control"></select>
+                                    <span class="input-group-btn"><button id="newCustomerModal" data-toggle="modal" data-target="#newCustomer" type="button" class="btn btn-default" title="New customer"><i class="fa fa-user-plus"></i></button></span>
+                                </div>
+                                <form action="" id="searchBarCode">
+                                    <div class="input-group">
+                                        <span class="input-group-addon"><i class="glyphicon glyphicon-barcode"></i></span>
+                                        <input type="text" required id="skuCode" name="skuCode" class="form-control number-input" placeholder="Scan a barcode, then Enter" aria-label="barcode">
+                                        <span class="input-group-btn"><button type="submit" class="btn btn-default search-barcode-btn"><i class="glyphicon glyphicon-ok"></i></button></span>
+                                    </div>
+                                </form>
+                            </div>
+                            <div id="cartTable" class="slip-lines">
+                                <div class="card-body"></div>
+                                <div id="slip-empty" class="slip-empty">
+                                    <svg class="mi slip-empty-ico" viewBox="0 0 24 24" aria-hidden="true">Medicines', 'strip pack blister tablets', '<rect x="3" y="4.5" width="18" height="15" rx="3"/><circle class="t" cx="8.2" cy="9.4" r="2"/><circle class="t" cx="15.8" cy="9.4" r="2"/><circle class="t" cx="8.2" cy="14.8" r="2"/><circle class="t" cx="15.8" cy="14.8" r="2"/></svg>
+                                    <p>Nothing on this slip yet.<br><span>Tap a blister on the left or scan a barcode.</span></p>
                                 </div>
                             </div>
-                            <hr>
-                            <div class="row" id="parent">
+                            <div class="slip-sum">
+                                <div class="sum-row"><span>Items</span><b id="total">0</b></div>
+                                <div class="sum-row"><span>Subtotal</span><b id="price">0.0</b></div>
+                                <div class="sum-row sum-disc"><label for="inputDiscount">Discount</label><input class="form-control" type="number" id="inputDiscount" minimum="0" placeholder="0" oninput="$(this).calculateCart();"></div>
+                                <div class="sum-row sum-tax"><span>Tax <span id="taxInfo"></span>%</span><i>included in total</i></div>
+                                <div class="sum-total"><span>To pay</span><h3 id="gross_price">0.00</h3></div>
+                            </div>
+                            <div class="slip-actions">
+                                <button onclick="$(this).submitDueOrder(3);" type="button" class="btn-slip ghost" title="Print a receipt"><i class="fa fa-print"></i></button>
+                                <button type="button" id="hold" class="btn-slip hold"><i class="fa fa-hand-paper-o"></i> Hold</button>
+                                <button type="button" id="payButton" class="btn-slip pay"><span>Pay</span><i class="fa fa-arrow-right"></i></button>
                             </div>
                         </div>
-                    </div>
+                    </section>
                 </div>
-            </div>
+            </main>
         </div>
         <div id="dueModal" class="modal fade bs-example-modal-sm" tabindex="-1" role="dialog" aria-labelledby="mySmallModalLabel" aria-hidden="true">
             <div class="modal-dialog modal-sm">
@@ -869,7 +562,7 @@
             </div>
         </div>
         <div id="newCategory" class="modal fade bs-example-modal-sm" tabindex="-1" role="dialog" aria-labelledby="mySmallModalLabel" aria-hidden="true">
-            <div class="modal-dialog modal-md">
+            <div class="modal-dialog modal-lg">
                 <div class="modal-content">
                     <div class="modal-header">
                         <button type="button" class="close" data-dismiss="modal" aria-hidden="true">×</button>
@@ -877,13 +570,26 @@
                         </h4>
                     </div>
                     <div class="modal-body">
-                        <form id="saveCategory">
-                            <div class="form-group">
-                                <label for="userName">Name</label>
-                                <input id="category_id" type="hidden" name="id">
-                                <input id="categoryName" type="text" required="required" name="name" placeholder="Enter a category name" class="form-control">
+                        <form id="saveCategory" autocomplete="off">
+                            <input id="category_id" type="hidden" name="id">
+                            <input id="category_icon" type="hidden" name="icon" value="cross">
+                            <input id="category_color" type="hidden" name="color" value="cobalt">
+                            <div class="drawer-preview">
+                                <span id="drawer-preview-ico" class="drawer-ico tone-cobalt"></span>
+                                <div class="drawer-preview-text">
+                                    <input id="categoryName" type="text" required="required" name="name" placeholder="Name this category, e.g. Antibiotics" class="form-control drawer-name">
+                                    <small id="drawer-preview-label" class="text-muted">General medicine</small>
+                                </div>
                             </div>
-                            <input type="submit" id="submitCategory" class="btn btn-primary btn-block waves-effect waves-light">
+                            <div class="picker-head">
+                                <label class="picker-title">Pick an icon</label>
+                                <input id="icon-search" type="search" class="form-control" placeholder="Search icons: malaria, syrup, heart…">
+                            </div>
+                            <div id="pick-groups" class="pick-groups"></div>
+                            <div id="pick-grid" class="pick-grid" role="listbox" aria-label="Category icon"></div>
+                            <label class="picker-title">Colour</label>
+                            <div id="tone-row" class="tone-row"></div>
+                            <button type="submit" id="submitCategory" class="btn btn-primary btn-block btn-lg">Save category</button>
                         </form>
                     </div>
                 </div>
@@ -953,7 +659,7 @@
                         <table class="table table-bordered" id="categoryList">
                             <thead>
                                 <tr>
-                                    <th>Name</th>
+                                    <th>Category</th>
                                     <th>Action</th>
                                 </tr>
                             </thead>
@@ -1199,10 +905,26 @@
                 </div>
             </div>
         </div>
+
+        <div id="linkModal" class="modal fade" tabindex="-1" role="dialog" aria-labelledby="linkModalTitle" aria-hidden="true">
+            <div class="modal-dialog modal-lg">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <button type="button" class="close" data-dismiss="modal" aria-hidden="true">×</button>
+                        <h4 class="modal-title" id="linkModalTitle">Link</h4>
+                        <p class="modal-sub">Keep another copy of this software in step: stock, sales and customers, over your network, an ethernet cable or the internet.</p>
+                    </div>
+                    <div class="modal-body link-body" id="link-body"></div>
+                </div>
+            </div>
+        </div>
     </div>
     <script src="assets/js/theme-toggle.js"></script>
     <script src="assets/js/palette-switcher.js"></script>
+    <script src="assets/js/med-icons.js"></script>
+    <script src="assets/js/drawers.js"></script>
     <script src="assets/dist/js/bundle.min.js"></script>
+    <script src="assets/js/link-panel.js"></script>
     <script src="node_modules/chart.js/dist/chart.umd.min.js"></script>
     <script src="assets/js/analytics.js"></script>
     <script>

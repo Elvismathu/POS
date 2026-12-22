@@ -17,15 +17,12 @@ const paths = {
     syncFiles: ["index.html", "assets/js/**/*.js", "assets/css/*.css"],
     css: [
         "assets/css/bootstrap.min.css",
-        "assets/css/core.css",
-        "assets/css/components.css",
         "assets/css/icons.css",
-        "assets/css/responsive.css",
         "assets/plugins/chosen/chosen.min.css",
         "assets/plugins/daterangepicker/daterangepicker.css",
         "assets/plugins/dataTables/jquery.dataTables.min.css",
         "assets/plugins/dataTables/dataTables.bootstrap.min.css",
-        "assets/css/pages.css",
+        "assets/css/dispensary.css",
     ],
     js: [
         "renderer.js",
@@ -53,7 +50,6 @@ function packCss() {
         .src(paths.css)
         .pipe(cleanCss({ rebaseTo: config.cssBuildPath }))
         .pipe(concat("bundle.min.css"))
-        .pipe(purgecss({ content: [].concat(paths.syncFiles, paths.js) }))
         .pipe(gulp.dest(config.cssBuildPath));
 }
 

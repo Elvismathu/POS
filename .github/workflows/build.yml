@@ -40,21 +40,21 @@ jobs:
 
       - name: Build – Windows
         if: matrix.os == 'windows-latest'
-        run: npm run build:win
+        run: npm run dist:win
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           CSC_IDENTITY_AUTO_DISCOVERY: false
 
       - name: Build – macOS
         if: matrix.os == 'macos-latest'
-        run: npm run build:mac
+        run: npm run dist:mac
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           CSC_IDENTITY_AUTO_DISCOVERY: false
 
       - name: Build – Linux
         if: matrix.os == 'ubuntu-latest'
-        run: npm run build:linux
+        run: npm run dist:linux
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
@@ -67,6 +67,6 @@ jobs:
             dist/*.dmg
             dist/*.deb
             dist/*.rpm
-            dist/*.zip
+            dist/*.AppImage
           if-no-files-found: warn
           retention-days: 7

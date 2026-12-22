@@ -1,77 +1,88 @@
 name: Release
 
+# Push a tag like v1.6.0 (or run this workflow by hand) and the installers
+# for Windows, macOS and Linux appear on the repository's Releases page.
 on:
   push:
     tags:
       - 'v*'
   workflow_dispatch:
     inputs:
-      version:
-        description: 'Version tag to release (e.g. v1.5.1)'
-        required: false
+      tag:
+        description: 'Tag to release, e.g. v1.6.0 (created if it does not exist)'
+        required: true
 
 permissions:
   contents: write
 
 jobs:
-  release:
-    name: Release on ${{ matrix.os }}
-    runs-on: ${{ matrix.os }}
-
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [windows-latest, macos-latest, ubuntu-latest]
-
+  test:
+    name: Test POS Link
+    runs-on: ubuntu-latest
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
         with:
           node-version: '20.x'
           cache: 'npm'
+      - run: npm install --legacy-peer-deps --ignore-scripts
+      - run: npm run test:link
 
-      - name: Install Linux build dependencies
+  build:
+    name: Build ${{ matrix.name }}
+    needs: test
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: Windows, os: windows-latest, script: 'dist:win' }
+          - { name: macOS,   os: macos-latest,   script: 'dist:mac' }
+          - { name: Linux,   os: ubuntu-latest,  script: 'dist:linux' }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20.x'
+          cache: 'npm'
+      - name: Linux packaging tools
         if: matrix.os == 'ubuntu-latest'
         run: |
           sudo apt-get update
           sudo apt-get install -y fakeroot rpm
-
-      - name: Install dependencies
-        run: npm install --legacy-peer-deps
-
-      - name: Build & publish – Windows
-        if: matrix.os == 'windows-latest'
-        run: npm run build:win
+      - run: npm install --legacy-peer-deps
+      - name: Build installer
+        run: npm run ${{ matrix.script }}
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           CSC_IDENTITY_AUTO_DISCOVERY: false
-          EP_DRAFT: true
-
-      - name: Build & publish – macOS
-        if: matrix.os == 'macos-latest'
-        run: npm run build:mac
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          CSC_IDENTITY_AUTO_DISCOVERY: false
-          EP_DRAFT: true
-
-      - name: Build & publish – Linux
-        if: matrix.os == 'ubuntu-latest'
-        run: npm run build:linux
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          EP_DRAFT: true
-
-      - name: Upload release assets
-        uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v4
         with:
-          name: POS-release-${{ matrix.os }}
+          name: installers-${{ matrix.os }}
+          if-no-files-found: error
           path: |
             dist/*.exe
             dist/*.dmg
+            dist/*.AppImage
             dist/*.deb
             dist/*.rpm
-          if-no-files-found: warn
+
+  publish:
+    name: Publish GitHub Release
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: installers-*
+          path: release-files
+          merge-multiple: true
+      - name: List files
+        run: ls -lh release-files
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ github.event.inputs.tag || github.ref_name }}
+          name: POS ${{ github.event.inputs.tag || github.ref_name }}
+          files: release-files/*
+          generate_release_notes: true
+          draft: false
+          prerelease: false

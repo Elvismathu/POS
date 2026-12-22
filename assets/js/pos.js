@@ -235,6 +235,10 @@ if (auth == undefined) {
     //update title based on company
     let appTitle = !!settings ? `${validator.unescape(settings.store)} - ${appName}` : appName;
     $("title").text(appTitle);
+    $("#store-name").text(settings && settings.store ? validator.unescape(settings.store) : "POS");
+    const paintDate = () => $("#store-date").text(moment().format("dddd, D MMMM · HH:mm"));
+    paintDate();
+    setInterval(paintDate, 20000);
 
     $(".loading").hide();
 
@@ -320,58 +324,57 @@ if (auth == undefined) {
         }
 
        
-        $("#parent").text("");
+        renderShelf();
+      });
+    }
 
-        data.forEach((item) => {
-          if (!categories.includes(item.category)) {
-            categories.push(item.category);
+    // Draws the product tiles (one blister per product) and the category drawers.
+    function renderShelf() {
+      if (!settings) return;
+      const sym = validator.unescape(settings.symbol);
+      let html = "";
+      allProducts.forEach((item) => {
+        if (!categories.includes(item.category)) {
+          categories.push(item.category);
+        }
+        const item_isExpired = isExpired(item.expirationDate);
+        let customImg = false;
+        let item_img = default_item_img;
+        if (item.img !== "") {
+          const candidate = path.join(img_path, item.img);
+          if (checkFileExists(candidate)) {
+            customImg = true;
+            item_img = candidate;
           }
-          let item_isExpired = isExpired(item.expirationDate);
-          let item_stockStatus = getStockStatus(item.quantity,item.minStock);
-          if(item.img==="")
-          {
-            item_img = default_item_img;
-          }
-          else
-          {
-            item_img = path.join(img_path, item.img);
-            item_img = checkFileExists(item_img) ? item_img : default_item_img;
-          }
-          
-
-          let item_info = `<div class="col-lg-2 box ${item.category}"
-                                onclick="$(this).addToCart(${item._id}, ${
-                                  item.quantity
-                                }, ${item.stock})">
-                            <div class="widget-panel widget-style-2 " title="${item.name}">                    
-                            <div id="image"><img src="${item_img}" id="product_img" alt=""></div>                    
-                                        <div class="text-muted m-t-5 text-center">
-                                        <div class="name" id="product_name"><span class="${
-                                          item_isExpired ? "text-danger" : ""
-                                        }">${item.name}</span></div> 
-                                        <span class="sku">${
-                                          item.barcode || item._id
-                                        }</span>
-                                        <span class="${item_stockStatus<1?'text-danger':''}"><span class="stock">STOCK </span><span class="count">${
-                                          item.stock == 1
-                                            ? item.quantity
-                                            : "N/A"
-                                        }</span></span></div>
-                                        <span class="text-success text-center"><b data-plugin="counterup">${
-                                          validator.unescape(settings.symbol) +
-                                          moneyFormat(item.price)
-                                        }</b> </span>
-                            </div>
-                        </div>`;
-          $("#parent").append(item_info);
+        }
+        let daysLeft = 0;
+        if (!item_isExpired) {
+          daysLeft = daysToExpire(moment(item.expirationDate, DATE_FORMAT));
+        }
+        html += Drawers.tile(item, {
+          customImg: customImg,
+          img: item_img,
+          expired: item_isExpired,
+          daysLeft: daysLeft,
+          price: sym + moneyFormat(item.price),
         });
       });
+      $("#parent").html(html);
+      Drawers.render(allCategories, allProducts);
+      $("#categories").trigger("change");
+      $("#search").trigger("input");
     }
 
     function loadCategories() {
       $.get(api + "categories/all", function (data) {
         allCategories = data;
+        Drawers.cats = data;
         loadCategoryList();
+        if (allProducts && allProducts.length) {
+          renderShelf();
+        } else {
+          Drawers.render(allCategories, []);
+        }
         $("#category,#categories").html(`<option value="0">Select</option>`);
         allCategories.forEach((category) => {
           $("#category,#categories").append(
@@ -572,51 +575,35 @@ if (auth == undefined) {
     $.fn.renderTable = function (cartList) {
       $("#cartTable .card-body").empty();
       $(this).calculateCart();
+      const sym = validator.unescape(settings.symbol);
+      let rows = "";
       $.each(cartList, function (index, data) {
-        $("#cartTable .card-body").append(
-          $("<div>", { class: "row m-t-10" }).append(
-            $("<div>", { class: "col-md-1", text: index + 1 }),
-            $("<div>", { class: "col-md-3", text: data.product_name }),
-            $("<div>", { class: "col-md-3" }).append(
-              $("<div>", { class: "input-group" }).append(
-                $("<span>", { class: "input-group-btn" }).append(
-                  $("<button>", {
-                    class: "btn btn-light",
-                    onclick: "$(this).qtDecrement(" + index + ")",
-                  }).append($("<i>", { class: "fa fa-minus" })),
-                ),
-                $("<input>", {
-                  class: "form-control",
-                  type: "text",
-                  readonly: "",
-                  value: data.quantity,
-                  min: "1",
-                  onInput: "$(this).qtInput(" + index + ")",
-                }),
-                $("<span>", { class: "input-group-btn" }).append(
-                  $("<button>", {
-                    class: "btn btn-light",
-                    onclick: "$(this).qtIncrement(" + index + ")",
-                  }).append($("<i>", { class: "fa fa-plus" })),
-                ),
-              ),
-            ),
-            $("<div>", {
-              class: "col-md-3",
-              text:
-                validator.unescape(settings.symbol) +
-                moneyFormat((data.price * data.quantity).toFixed(2)),
-            }),
-            $("<div>", { class: "col-md-1" }).append(
-              $("<button>", {
-                class: "btn btn-light btn-xs",
-                onclick: "$(this).deleteFromCart(" + index + ")",
-              }).append($("<i>", { class: "fa fa-times" })),
-            ),
-          ),
-        );
+        rows += `<div class="slip-line">
+          <span class="ln-no">${index + 1}</span>
+          <div class="ln-name">${data.product_name}<small>${sym}${moneyFormat(parseFloat(data.price).toFixed(2))} each</small></div>
+          <div class="qty" data-i="${index}">
+            <button type="button" class="qty-minus" aria-label="Less"><i class="fa fa-minus"></i></button>
+            <input type="text" readonly value="${data.quantity}" aria-label="Quantity">
+            <button type="button" class="qty-plus" aria-label="More"><i class="fa fa-plus"></i></button>
+          </div>
+          <b class="ln-amt">${sym}${moneyFormat((data.price * data.quantity).toFixed(2))}</b>
+          <button type="button" class="ln-del" data-i="${index}" aria-label="Remove"><i class="fa fa-times"></i></button>
+        </div>`;
       });
+      $("#cartTable .card-body").html(rows);
+      $("#slip-empty").toggle(cartList.length === 0);
+      $("#slip-no").text(holdOrder ? "Held order " + holdOrder : (cartList.length ? "In progress" : "New order"));
     };
+
+    $("body").on("click", ".slip-line .qty-plus", function () {
+      $(this).qtIncrement($(this).closest(".qty").data("i"));
+    });
+    $("body").on("click", ".slip-line .qty-minus", function () {
+      $(this).qtDecrement($(this).closest(".qty").data("i"));
+    });
+    $("body").on("click", ".slip-line .ln-del", function () {
+      $(this).deleteFromCart($(this).data("i"));
+    });
 
     $.fn.deleteFromCart = function (index) {
       cart.splice(index, 1);
@@ -647,8 +634,8 @@ if (auth == undefined) {
     };
 
     $.fn.qtDecrement = function (i) {
+      item = cart[i];
       if (item.quantity > 1) {
-        item = cart[i];
         item.quantity = parseInt(item.quantity) - 1;
         $(this).renderTable(cart);
       }
@@ -1227,16 +1214,16 @@ if (auth == undefined) {
       loadUserList();
 
       $("#pos_view").hide();
-      $("#pointofsale").show();
       $("#transactions_view").show();
-      $(this).hide();
+      $("#transactions, #pointofsale").removeClass("active");
+      $(this).addClass("active");
     });
 
     $("#pointofsale").on("click", function () {
       $("#pos_view").show();
-      $("#transactions").show();
       $("#transactions_view").hide();
-      $(this).hide();
+      $("#transactions, #pointofsale").removeClass("active");
+      $(this).addClass("active");
     });
 
     $("#viewRefOrders").on("click", function () {
@@ -1405,6 +1392,7 @@ if (auth == undefined) {
       $("#Categories").modal("hide");
       $("#categoryName").val(allCategories[index].name);
       $("#category_id").val(allCategories[index]._id);
+      Drawers.setPicker(allCategories[index].icon, allCategories[index].color);
       $("#newCategory").modal("show");
     };
 
@@ -1627,7 +1615,7 @@ if (auth == undefined) {
             <td><img id="` +
           product._id +
           `"></td>
-            <td><img style="max-height: 50px; max-width: 50px; border: 1px solid #ddd;" src="${product_img}" id="product_img"></td>
+            <td>${product.img !== "" && product_img !== default_item_img ? `<img class="thumb" src="${product_img}" alt="">` : Drawers.ico(Drawers.look(product.category).icon, Drawers.look(product.category).color)}</td>
             <td>${product.name}
             ${product.expiryAlert}</td>
             <td>${validator.unescape(settings.symbol)}${product.price}</td>
@@ -1635,7 +1623,7 @@ if (auth == undefined) {
             ${product.stockAlert}
             </td>
             <td>${product.expirationDate}</td>
-            <td>${category.length > 0 ? category[0].name : ""}</td>
+            <td>${Drawers.catLabel(product.category)}</td>
             <td class="nobr"><span class="btn-group"><button onClick="$(this).editProduct(${index})" class="btn btn-warning btn-sm"><i class="fa fa-edit"></i></button><button onClick="$(this).deleteProduct(${
               product._id
             })" class="btn btn-danger btn-sm"><i class="fa fa-trash"></i></button></span></td></tr>`;
@@ -1684,7 +1672,7 @@ if (auth == undefined) {
 
         category_list += `<tr>
      
-            <td>${category.name}</td>
+            <td>${Drawers.chip(category)}</td>
             <td><span class="btn-group"><button onClick="$(this).editCategory(${index})" class="btn btn-warning"><i class="fa fa-edit"></i></button><button onClick="$(this).deleteCategory(${category._id})" class="btn btn-danger"><i class="fa fa-trash"></i></button></span></td></tr>`;
       });
 

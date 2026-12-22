@@ -1,27 +1,25 @@
 $(document).ready(function () {
-  $("#categories").on("change", function () {
-    let selected = $("#categories option:selected").val();
-    if (selected == "0") {
-      $("#parent > div").fadeIn(450);
-    } else {
-      var $el = $("." + selected).fadeIn(450);
-      $("#parent > div").not($el).hide();
+  // One filter for both the category drawer and the search box.
+  function applyShelf() {
+    const cat = String($("#categories").val() || "0");
+    const q = ($("#search").val() || "").trim().toLowerCase();
+    let shown = 0;
+    $("#parent > .box").each(function () {
+      const $b = $(this);
+      const okCat = cat === "0" || String($b.data("cat")) === cat;
+      const okText = !q || $b.find(".name, .sku").text().toLowerCase().indexOf(q) > -1;
+      const show = okCat && okText;
+      $b.toggle(show);
+      if (show) shown++;
+    });
+    $("#shelf-empty").remove();
+    if (!shown && $("#parent > .box").length) {
+      $("#parent").append('<p id="shelf-empty" class="shelf-empty">Nothing matches. Try another word or pick a different category.</p>');
     }
-  });
-
-  function searchProducts() {
-    var matcher = new RegExp($("#search").val(), "gi");
-    $(".box")
-      .show()
-      .not(function () {
-        return matcher.test($(this).find(".name, .sku").text());
-      })
-      .hide();
   }
-
-  let $search = $("#search").on("input", function () {
-    searchProducts();
-  });
+  $("#categories").on("change", applyShelf);
+  $("#search").on("input", applyShelf);
+  function searchProducts() { applyShelf(); }
 
   $("body").on("click", "#jq-keyboard button", function (e) {
     if ($("#search").is(":focus")) {

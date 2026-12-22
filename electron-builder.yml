@@ -4,7 +4,7 @@ copyright: Copyright © 2024 Elvismathu
 
 directories:
   output: dist
-  buildResources: assets
+  buildResources: build
 
 files:
   - "**/*"
@@ -18,6 +18,8 @@ files:
   - "!notes.txt"
   - "!TODO"
   - "!*.md"
+  - "!.github/**"
+  - "!node_modules/.cache/**"
   - "!yarn.lock"
 
 asar: true
@@ -40,8 +42,9 @@ nsis:
   artifactName: "POS-Setup-${version}.exe"
 
 mac:
-  icon: assets/images/icon.icns
+  icon: assets/images/icon.png
   category: public.app-category.business
+  artifactName: "POS-${version}-${arch}.${ext}"
   target:
     - target: dmg
       arch: [x64, arm64]
@@ -49,12 +52,11 @@ mac:
 linux:
   icon: assets/images/icon.png
   category: Office
+  artifactName: "POS-${version}-${arch}.${ext}"
   target:
+    - AppImage
     - deb
     - rpm
 
-publish:
-  provider: github
-  owner: Elvismathu
-  repo: pos
-  releaseType: draft
+# Files are uploaded to the GitHub Release by .github/workflows/release.yml
+publish: null
