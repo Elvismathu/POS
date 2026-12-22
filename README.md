@@ -6,14 +6,14 @@
 
 ### Pharmacy Point of Sale
 
-[![Version](https://img.shields.io/badge/version-1.5.1-5cb85c)](https://github.com/Elvismathu/pos/releases/latest)
+[![Version](https://img.shields.io/badge/version-1.6.0-2b3cf0)](https://github.com/Elvismathu/pos/releases/latest)
 [![Downloads](https://img.shields.io/github/downloads/Elvismathu/pos/total?color=5cb85c)](https://github.com/Elvismathu/pos/releases)
 [![Build](https://github.com/Elvismathu/pos/actions/workflows/build.yml/badge.svg)](https://github.com/Elvismathu/pos/actions/workflows/build.yml)
 [![License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-lightgrey)](https://github.com/Elvismathu/pos/releases/latest)
 
 **Fast, offline-first desktop POS system built for pharmacies.**  
-Works standalone on a single machine or across multiple tills on a network.  
+Works standalone, across tills on a network, or as separate branches that stay in step with **POS Link** (network, ethernet cable or internet).  
 No internet required at runtime.
 
 [**Download**](#-download) · [**Screenshots**](#-screenshots) · [**Features**](#-features) · [**Build**](#-build-from-source) · [**Contributing**](#-contributing)
@@ -28,10 +28,13 @@ No internet required at runtime.
 
 | Platform | Installer |
 |---|---|
-| **Windows 10 / 11** | `POS-Setup-1.5.1.exe` |
-| **macOS** | `POS-1.5.1.dmg` |
-| **Linux (Debian / Ubuntu)** | `pos_1.5.1_amd64.deb` |
-| **Linux (Fedora / RHEL)** | `pos-1.5.1.x86_64.rpm` |
+| **Windows 10 / 11** | `POS-Setup-1.6.0.exe` |
+| **macOS** (Intel / Apple silicon) | `POS-1.6.0-x64.dmg` · `POS-1.6.0-arm64.dmg` |
+| **Linux (any)** | `POS-1.6.0-x86_64.AppImage` |
+| **Linux (Debian / Ubuntu)** | `POS-1.6.0-amd64.deb` |
+| **Linux (Fedora / RHEL)** | `POS-1.6.0-x86_64.rpm` |
+
+> Installers are unsigned, so Windows SmartScreen / macOS Gatekeeper may warn on first launch.
 
 > After install, log in with **Username:** `admin` **Password:** `admin`
 
@@ -39,8 +42,23 @@ No internet required at runtime.
 
 ## 📸 Screenshots
 
-| Login | Point of Sale |
+| Login | Counter |
 |:---:|:---:|
+| ![Login](screenshots/login.png) | ![POS](screenshots/pos.png) |
+
+| Category icon picker | POS Link |
+|:---:|:---:|
+| ![Category icons](screenshots/category-icons.png) | ![POS Link](screenshots/link.png) |
+
+| Sales ledger | Night Shift colourway |
+|:---:|:---:|
+| ![Ledger](screenshots/ledger.png) | ![Night Shift](screenshots/night-shift.png) |
+
+| The 59 medical icons |
+|:---:|
+| ![Icon library](screenshots/icon-library.png) |
+
+---:|:---:|
 | ![Login](screenshots/login.png) | ![POS](screenshots/pos.png) |
 
 | Analytics Dashboard | Settings |
@@ -67,7 +85,8 @@ No internet required at runtime.
 
 ### 📦 Inventory
 - Add, edit, and delete products with images (JPEG / PNG / WebP)
-- Category management
+- Category management with **59 medical icons** (tablets, syrups, inhalers, antimalarials, ARVs, devices, body systems…) and 8 colours; icons show on category chips and every product tile
+- Blister-pack product tiles with stock pips (green, amber when low, hollow when sold out)
 - Expiry date tracking with automatic warnings
 - Low stock alerts
 - Custom barcode support
@@ -87,6 +106,19 @@ No internet required at runtime.
 - Customer database with full order history
 - Staff accounts with granular role-based permissions
 - Secure bcrypt password hashing
+
+### 🔗 POS Link: sync between copies
+Keep several copies of POS (branches, or a back-office PC) in step. Each keeps its own database and works offline; changes merge when the link is back.
+- Over the **same router / Wi-Fi** (found automatically), a **direct ethernet cable**, or the **internet** (forward TCP 47321, or use Tailscale / ZeroTier)
+- Shares stock, products, categories, customers and sales; staff accounts and store settings are opt-in
+- Stock merges as signed movements, so two counters selling the same drug at once add up correctly
+- AES-256-GCM encrypted, single-use link codes, replay protection; control API is localhost-only
+- Off by default: **Link** in the left rail → turn on → create or enter a code
+
+### 🎨 Interface
+- Foil-and-capsule design system: left rail, blister-pack shelf, perforated dispensing slip
+- Six colourways including the dark **Night Shift**
+- Sora + Albert Sans fonts, bundled for offline use
 
 ### 🌐 Multi-PC Network Support
 - **Standalone** — one machine runs everything
@@ -126,16 +158,27 @@ npm install --legacy-peer-deps
 # Run in development
 npm start
 
-# Build installers
-npm run build:win      # → dist/POS-Setup-1.5.1.exe
-npm run build:mac      # → dist/POS-1.5.1.dmg
-npm run build:linux    # → dist/*.deb + *.rpm
+# Build installers (assets/dist is rebuilt automatically first)
+npm run dist:win       # → dist/POS-Setup-1.6.0.exe
+npm run dist:mac       # → dist/POS-1.6.0-*.dmg
+npm run dist:linux     # → dist/*.AppImage, *.deb, *.rpm
 ```
 
 ```bash
 npm test               # Run test suite
-gulp                   # Rebuild bundled CSS / JS assets
+npm run test:link      # POS Link: two real instances, 14 end-to-end checks
+npm run build:assets   # Rebuild assets/dist (CSS / JS bundles)
 ```
+
+---
+
+## 🚢 Releasing
+
+```bash
+git tag v1.6.0
+git push origin v1.6.0
+```
+The **Release** workflow (`.github/workflows/release.yml`) runs the POS Link tests, builds the Windows, macOS and Linux installers and publishes them on the **Releases** page. It can also be started by hand from the Actions tab.
 
 ---
 
@@ -156,10 +199,17 @@ pos/
 ├── assets/
 │   ├── js/
 │   │   ├── pos.js          # Core POS logic
+│   │   ├── drawers.js      # Category chips, product tiles, icon picker
+│   │   ├── med-icons.js    # 59 medical SVG icons
+│   │   ├── link-panel.js   # POS Link screen
 │   │   ├── analytics.js    # Analytics dashboard (Chart.js, export)
 │   │   └── checkout.js     # Payment handling
-│   ├── css/                # Themes and stylesheets
+│   ├── css/dispensary.css  # The design system (colourways via CSS variables)
+│   ├── fonts/dispensary/   # Sora + Albert Sans (bundled)
 │   └── images/             # Logo and icons
+├── sync/                   # POS Link: replica.js (merge rules), service.js (transport), crypto.js
+├── scripts/build-assets.js # Builds assets/dist
+├── tests/                  # POS Link integration test
 ├── index.html              # Main UI (login + app)
 ├── analytics-modal.html    # Analytics dashboard modal
 ├── start.js                # Electron main process
