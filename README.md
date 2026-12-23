@@ -50,9 +50,17 @@ No internet required at runtime.
 |:---:|:---:|
 | ![Category icons](screenshots/category-icons.png) | ![POS Link](screenshots/link.png) |
 
-| Sales ledger | Night Shift colourway |
+| Sales ledger | Analytics dashboard |
 |:---:|:---:|
-| ![Ledger](screenshots/ledger.png) | ![Night Shift](screenshots/night-shift.png) |
+| ![Ledger](screenshots/ledger.png) | ![Analytics](screenshots/analytics.png) |
+
+| Settings | Colourways |
+|:---:|:---:|
+| ![Settings](screenshots/settings.png) | ![Colourways](screenshots/themes.png) |
+
+| Night Shift colourway | |
+|:---:|:---:|
+| ![Night Shift](screenshots/night-shift.png) | |
 
 | The 59 medical icons |
 |:---:|

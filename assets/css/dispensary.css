@@ -347,3 +347,22 @@ td .btn-group .btn { padding: 5px 11px; } td .btn-warning { background: var(--wa
 #transactionDetails { overflow-x: auto; } #productSales .card-box, #transactionDetails .card-box { box-shadow: none; padding: 0; background: transparent; }
 .ledger .card-title { font: 700 17px var(--f-display); margin-bottom: 10px; }
 .btn-group-sm > .btn, .dt-button { border: 1.5px solid var(--edge-2); background: var(--label); color: var(--ink); border-radius: 999px; padding: 3px 14px; font-weight: 600; margin-right: 6px; }
+
+/* analytics KPI accents follow the colourway */
+#analyticsModal .analytics-kpi-green  { border-left-color: var(--accent); } #analyticsModal .analytics-kpi-green  .analytics-kpi-icon { color: var(--accent); }
+#analyticsModal .analytics-kpi-teal   { border-left-color: #0d8a9c; } #analyticsModal .analytics-kpi-teal   .analytics-kpi-icon { color: #0d8a9c; }
+#analyticsModal .analytics-kpi-blue   { border-left-color: var(--accent-2); } #analyticsModal .analytics-kpi-blue   .analytics-kpi-icon { color: var(--accent-2); }
+#analyticsModal .analytics-kpi-orange { border-left-color: #c98400; } #analyticsModal .analytics-kpi-orange .analytics-kpi-icon { color: #c98400; }
+#analyticsModal .analytics-kpi-purple { border-left-color: #6d3fe0; } #analyticsModal .analytics-kpi-purple .analytics-kpi-icon { color: #6d3fe0; }
+#analyticsModal .analytics-kpi-rose   { border-left-color: #d62d6c; } #analyticsModal .analytics-kpi-rose   .analytics-kpi-icon { color: #d62d6c; }
+
+/* old modals nest a fixed-width .container inside .modal-body */
+.modal-body .container { width: auto !important; max-width: 100%; padding-left: 0; padding-right: 0; }
+.modal-body .row { margin-left: -8px; margin-right: -8px; }
+.modal-body .row > [class*="col-"] { padding-left: 8px; padding-right: 8px; }
+
+#palette-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin: 0; }
+#palette-grid::before, #palette-grid::after { display: none; }
+#palette-grid > [class*="col-"] { float: none; width: auto; padding: 0; }
+#palette-grid .pal-card { margin: 0; height: 100%; }
+@media (max-width: 800px) { #palette-grid { grid-template-columns: repeat(2, 1fr); } }

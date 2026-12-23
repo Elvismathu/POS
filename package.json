@@ -3,7 +3,10 @@
   "productName": "POS",
   "version": "1.6.0",
   "description": "Easy Point of Sale for Pharmacies",
-  "author": "Elvismathu",
+  "author": {
+    "name": "Elvis Mathu",
+    "email": "elvismathu001@gmail.com"
+  },
   "website": "",
   "credits": "electronjs.org",
   "license": "MIT",

@@ -117,6 +117,27 @@
       }).always(cb);
     },
 
+    // Colours follow the active colourway (CSS variables in dispensary.css).
+    theme: function () {
+      var cs = getComputedStyle(document.documentElement);
+      var v = function (n, d) { var x = cs.getPropertyValue(n).trim(); return x || d; };
+      var tone = function (name, d) {
+        var el = document.createElement('i'); el.className = 'tone-' + name; el.style.display = 'none';
+        document.body.appendChild(el);
+        var c = getComputedStyle(el).getPropertyValue('--tone').trim() || d;
+        document.body.removeChild(el); return c;
+      };
+      return { accent: v('--accent', '#2b3cf0'), accent2: v('--accent-2', '#f2564a'),
+        series: [tone('cobalt', '#2b3cf0'), tone('coral', '#e2483b'), tone('mint', '#0f9a77'), tone('amber', '#c98400'), tone('violet', '#6d3fe0'), tone('teal', '#0d8a9c'), tone('rose', '#d62d6c'), tone('slate', '#566079')] };
+    },
+    withAlpha: function (c, a) {
+      var m = /^#?([0-9a-f]{6})$/i.exec(c);
+      if (!m) return c;
+      var n = parseInt(m[1], 16);
+      return 'rgba(' + (n >> 16) + ',' + ((n >> 8) & 255) + ',' + (n & 255) + ',' + a + ')';
+    },
+    plain: function (s) { var x = document.createElement('textarea'); x.innerHTML = s; return x.value; },
+
     drawBar: function (canvasId, emptyId, data, metric) {
       var sym = this.sym, canvas = document.getElementById(canvasId);
       if (!canvas) return;
@@ -124,15 +145,17 @@
       hideEmpty(emptyId);
       if (this.charts[canvasId]) this.charts[canvasId].destroy();
       var labels = data.map(function (i) {
-        return i.name.length > 18 ? i.name.substring(0,18)+'…' : i.name;
+        var nm = Analytics.plain(i.name);
+        return nm.length > 18 ? nm.substring(0,18)+'…' : nm;
       });
+      var th = Analytics.theme();
       var values, label, bg, border;
       if (metric === 'revenue') {
         values = data.map(function (i) { return +i.totalRevenue.toFixed(2); });
-        label = 'Revenue (' + sym + ')'; bg = 'rgba(92,184,92,0.75)'; border = 'rgba(68,157,68,1)';
+        label = 'Revenue (' + sym + ')'; bg = Analytics.withAlpha(th.accent, 0.82); border = th.accent;
       } else {
         values = data.map(function (i) { return i.totalQuantity; });
-        label = 'Units Sold'; bg = 'rgba(93,156,236,0.75)'; border = 'rgba(54,118,200,1)';
+        label = 'Units Sold'; bg = Analytics.withAlpha(th.accent2, 0.82); border = th.accent2;
       }
       this.charts[canvasId] = new Chart(canvas.getContext('2d'), {
         type: 'bar',
@@ -193,10 +216,10 @@
           labels: data.map(function (i) { return i.period; }),
           datasets: [
             { label: 'Revenue ('+sym+')', data: data.map(function(i){return +i.revenue.toFixed(2);}),
-              borderColor:'rgba(92,184,92,1)', backgroundColor:'rgba(92,184,92,0.12)',
+              borderColor:Analytics.theme().accent, backgroundColor:Analytics.withAlpha(Analytics.theme().accent, 0.12),
               fill:true, tension:0.4, pointRadius:3 },
             { label: 'Profit ('+sym+')',  data: data.map(function(i){return +i.profit.toFixed(2);}),
-              borderColor:'rgba(93,156,236,1)', backgroundColor:'rgba(93,156,236,0.10)',
+              borderColor:Analytics.theme().accent2, backgroundColor:Analytics.withAlpha(Analytics.theme().accent2, 0.10),
               fill:true, tension:0.4, pointRadius:3 }
           ]
         },
@@ -233,9 +256,7 @@
       if (!categories || !categories.length) { showEmpty('empty-category'); return; }
       hideEmpty('empty-category');
       if (this.charts['categoryPerformanceChart']) this.charts['categoryPerformanceChart'].destroy();
-      var palette = ['rgba(92,184,92,0.8)','rgba(93,156,236,0.8)','rgba(245,167,66,0.8)',
-        'rgba(95,190,170,0.8)','rgba(155,89,182,0.8)','rgba(231,76,60,0.8)',
-        'rgba(52,152,219,0.8)','rgba(241,196,15,0.8)'];
+      var palette = Analytics.theme().series.map(function (c) { return Analytics.withAlpha(c, 0.85); });
       this.charts['categoryPerformanceChart'] = new Chart(canvas.getContext('2d'), {
         type: 'doughnut',
         data: {
@@ -278,7 +299,7 @@
       var ctx = out.getContext('2d');
 
       // ── background ─────────────────────────────────────────────────────────
-      ctx.fillStyle = '#f0f2f5';
+      ctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--foil').trim() || '#f0f2f5';
       ctx.fillRect(0, 0, W, totalH);
 
       // ── helpers ────────────────────────────────────────────────────────────
@@ -301,7 +322,7 @@
 
       // ── title bar ──────────────────────────────────────────────────────────
       // Get CSS --primary (app green) - fall back to #5cb85c
-      var primary = '#5cb85c';
+      var primary = Analytics.theme().accent;
       try {
         var p = getComputedStyle(document.documentElement).getPropertyValue('--primary').trim();
         if (p) primary = p;
@@ -318,13 +339,14 @@
 
       // ── KPI strip ──────────────────────────────────────────────────────────
       var kpiTop = PAD + HEADER + GAP;
+      var th0 = Analytics.theme().series;
       var kpis = [
-        { id: 'analytics-total-revenue',      label: 'Total Revenue',   accent: '#5cb85c' },
-        { id: 'analytics-total-profit',        label: 'Total Profit',    accent: '#5fbeaa' },
-        { id: 'analytics-total-items',         label: 'Items Sold',      accent: '#5d9cec' },
-        { id: 'analytics-total-transactions',  label: 'Transactions',    accent: '#f5a742' },
-        { id: 'analytics-avg-transaction',     label: 'Avg Transaction', accent: '#9b59b6' },
-        { id: 'analytics-profit-margin',       label: 'Profit Margin',   accent: '#e74c3c' }
+        { id: 'analytics-total-revenue',      label: 'Total Revenue',   accent: th0[0] },
+        { id: 'analytics-total-profit',        label: 'Total Profit',    accent: th0[5] },
+        { id: 'analytics-total-items',         label: 'Items Sold',      accent: th0[1] },
+        { id: 'analytics-total-transactions',  label: 'Transactions',    accent: th0[3] },
+        { id: 'analytics-avg-transaction',     label: 'Avg Transaction', accent: th0[4] },
+        { id: 'analytics-profit-margin',       label: 'Profit Margin',   accent: th0[6] }
       ];
       var kpiW   = Math.floor((W - PAD*2 - GAP*5) / 6);
       kpis.forEach(function (k, i) {

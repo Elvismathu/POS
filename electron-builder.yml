@@ -51,6 +51,7 @@ mac:
 
 linux:
   icon: assets/images/icon.png
+  maintainer: "Elvis Mathu <elvismathu001@gmail.com>"
   category: Office
   artifactName: "POS-${version}-${arch}.${ext}"
   target:
