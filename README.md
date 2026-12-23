@@ -1,291 +1,170 @@
-<div align="center">
+# PyChess Studio 5.1.4 — Custom Icon Edition
 
-<img src="assets/images/logo.svg" alt="POS Logo" width="160"/>
+A rebuilt chess application with a Python Flet interface, python-chess rules, and a FastAPI server. Desktop, Android and hosted browser clients use the same Python gameplay code. Original PyChess Pygame source and artwork are preserved under `legacy/original-pygame/`; the artwork is reused in the new interface. No hand-written JavaScript, Electron or Capacitor is required for this release. Flet itself uses Flutter and platform-native runtimes.
 
-# POS●
+## 5.1.4 — custom launcher and web icon
 
-### Pharmacy Point of Sale
+The new original PyChess knight branding is already included in the project.
 
-[![Version](https://img.shields.io/badge/version-1.6.0-2b3cf0)](https://github.com/Elvismathu/pos/releases/latest)
-[![Downloads](https://img.shields.io/github/downloads/Elvismathu/pos/total?color=5cb85c)](https://github.com/Elvismathu/pos/releases)
-[![Build](https://github.com/Elvismathu/pos/actions/workflows/build.yml/badge.svg)](https://github.com/Elvismathu/pos/actions/workflows/build.yml)
-[![License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
-[![Platform](https://img.shields.io/badge/platform-Windows-lightgrey)](https://github.com/Elvismathu/pos/releases/latest)
+- `assets/icon.png` is the 1024×1024 transparent master image used by the pinned Flet 0.28.3 build process for Windows and Android. The native build generates the platform launcher/executable resources; no icon upload or manual conversion is needed on GitHub.
+- Android adaptive launcher icons use the dark background specified in `pyproject.toml`. Android launchers may apply different icon masks.
+- The hosted web version serves its own favicon, regular/maskable launcher images, Apple touch icon, manifest and loading logo. The in-app header also uses the custom icon.
+- Both manual build workflows and the tag-triggered release workflow validate the branding assets before building. The Python regression suite checks that Flet selects the custom image for each platform and that the hosted app serves the branded images instead of Flet's default images.
 
-**Fast, offline-first desktop POS system built for pharmacies.**  
-Works standalone, across tills on a network, or as separate branches that stay in step with **POS Link** (network, ethernet cable or internet).  
-No internet required at runtime.
+Push the entire project including `assets/` and the hidden `.github/` directory, then create the new tag `v5.1.4`. An older tag or a release that already has both application assets will not be rebuilt with the new image. Browser and OS icon caches may retain an old icon until the browser cache is refreshed or the new native app is installed.
 
-[**Download**](#-download) · [**Screenshots**](#-screenshots) · [**Features**](#-features) · [**Build**](#-build-from-source) · [**Contributing**](#-contributing)
+## 5.1.3 — fullscreen and hidden menus
 
-</div>
+PyChess starts with the chessboard in focus mode. Navigation, move history, match actions, settings and PGN tools are hidden until requested.
 
----
+- **Menu icon:** show or hide all existing navigation and match controls without interrupting the current game. Essential turn information, player cards and important room/game feedback remain visible.
+- **Windows / desktop:** the native window starts fullscreen. Click the fullscreen icon or press **F11** to toggle native fullscreen independently of the menu layout. Press **Escape** to leave fullscreen and reveal the menus, except while a game dialog is open.
+- **Android / web:** the app starts with hidden menus and fills the available application viewport. Device status/navigation bars, browser chrome and browser fullscreen remain controlled by Android or the browser; on supported desktop browsers, use the browser's own fullscreen shortcut.
+- The focus layout sizes the board for the viewport, using a slim player/status rail alongside it in landscape and compact player strips in portrait. Very small viewports can scroll. Changing layout, resizing, or rotating the screen does not reset your match.
 
-## 📦 Download
+All existing game modes, 3D and Classic pieces, themes, PGN tools, AI, online rooms, and the Render configuration remain available.
 
-> **[→ Get the latest release](https://github.com/Elvismathu/pos/releases/latest)**
+## 5.1.2 — automatic native release assets
 
-| Platform | Installer |
-|---|---|
-| **Windows 10 / 11** | `POS-Setup-1.6.0.exe` |
+Previously the two standalone build jobs only uploaded temporary GitHub Actions artifacts. Creating a GitHub release did not attach executable downloads. The new `.github/workflows/release-apps.yml` workflow builds from the exact tagged commit, runs regression tests, builds Windows and Android in parallel and attaches the two binary downloads to the matching GitHub Release:
 
-> The installer is unsigned, so Windows SmartScreen may warn on first launch: choose **More info → Run anyway**.
+- `PyChess-Studio-Windows.zip` — extract the complete folder before running the EXE; not an installer.
+- `PyChess-Studio-Android.apk` — testing APK, not a privately signed Play Store release.
 
-> After install, log in with **Username:** `admin` **Password:** `admin`
+### Publish a new release
 
----
+1. Commit this project (including the hidden `.github/workflows/release-apps.yml`) to your repository's default branch.
+2. Create and push a version tag such as `v5.1.4` on that corrected commit. Alternatively publish a GitHub Release from the corrected tag in the GitHub UI.
+3. Open **Actions → Build and Publish Release Apps** and wait until the tests, both build jobs and **Attach apps to GitHub Release** succeed.
+4. Open **Releases → v5.1.4 → Assets**. The two application downloads appear in addition to GitHub's automatically generated source archives.
 
-## 📸 Screenshots
+Pushing a matching version tag creates and publishes a release automatically after both builds succeed, if a release does not already exist. If you already published a release, the workflow uploads the missing assets to that release without overwriting existing assets. Duplicate queued runs for the same tag are serialized and skip the build when both named assets exist.
 
-| Login | Counter |
-|:---:|:---:|
-| ![Login](screenshots/login.png) | ![POS](screenshots/pos.png) |
+### Fix an existing release with no application downloads
 
-| Category icon picker | POS Link |
-|:---:|:---:|
-| ![Category icons](screenshots/category-icons.png) | ![POS Link](screenshots/link.png) |
+Commit the new workflow to the repository's default branch first. In **Actions → Build and Publish Release Apps → Run workflow**, select the default branch and enter your existing release tag (for example `v5.1.1`) in `release_tag`. The workflow checks out the existing tag, not the selected branch's application code. That tag must include the dependency fixes; if it points at an older broken commit, publish a new version tag on the corrected commit instead. Existing release assets are not overwritten. If immutable releases are enabled, published releases cannot accept new assets; create a new corrected tag and let the workflow publish the release with its files after building.
 
-| Sales ledger | Analytics dashboard |
-|:---:|:---:|
-| ![Ledger](screenshots/ledger.png) | ![Analytics](screenshots/analytics.png) |
+The publishing job uses the repository's built-in GitHub token with job-scoped `contents: write`. No personal access token is required; repository or organization restrictions can still prevent release publication. Native workflows have not been executed on GitHub-hosted Windows or Android build runners here.
 
-| Settings | Colourways |
-|:---:|:---:|
-| ![Settings](screenshots/settings.png) | ![Colourways](screenshots/themes.png) |
+## 5.1.1 release compatibility patch
 
-| Night Shift colourway | |
-|:---:|:---:|
-| ![Night Shift](screenshots/night-shift.png) | |
+FastAPI 0.145.0 removed the deprecated `openapi_prefix` constructor argument, which Flet Web 0.28.3 still passes. This caused tests/test_api.py and tests/test_flet.py to fail during collection. The server requirements now pin FastAPI 0.144.0, Starlette 1.11.2, Uvicorn 0.58.0 and Pydantic 2.14.4, with Flet and Flet Web remaining at 0.28.3. CI also checks installed dependency consistency before running tests. The previously patched UTF-8 Windows console setup remains intact.
 
-| The 59 medical icons |
-|:---:|
-| ![Icon library](screenshots/icon-library.png) |
+For an existing repository, replacing `requirements-server.txt` with the supplied file is enough to address the reported constructor mismatch. Commit the change, start a new test run on that commit and create any new release tag from the corrected commit (e.g. v5.1.1). A rerun on an older tag or commit still uses the old dependencies. The complete 5.1.1 package also aligns application/API/build version metadata and adds an OpenAPI regression test.
 
----:|:---:|
-| ![Login](screenshots/login.png) | ![POS](screenshots/pos.png) |
+## What's new in 5.1
 
-| Analytics Dashboard | Settings |
-|:---:|:---:|
-| ![Analytics](screenshots/analytics.png) | ![Settings](screenshots/settings.png) |
+- Original 3D-rendered ivory and midnight lacquer pieces, authored with Blender and included as transparent PNGs; no Blender or live 3D engine is required on the device.
+- Refined premium dark interface, layered board frame, 3 new board palettes (Studio, Walnut and Marble), 16 board themes total and the Classic piece set remains available in Settings.
+- Responsive board and match panel, active-turn player indicators, accurate captured-piece counts, separate quiet-move dots and capture rings, and compact move history with correct numbering for custom PGN positions.
+- Stable Python + Flet + FastAPI architecture and independent Windows/Android GitHub Actions workflows. Render configuration is retained.
 
-| Colour Themes | |
-|:---:|:---:|
-| ![Themes](screenshots/themes.png) | |
+**What this is not:** the board remains an orthographic chess grid with baked 3D-rendered pieces, not a live camera/orbit renderer. This choice maintains exact click targets and avoids a real-time graphics dependency. Settings retains your earlier preferences.
 
----
+See [Design notes](docs/design-system.md) and [Validation report](docs/validation-report.md) for the 3DViz Pro Max guidance, actual checks and outstanding limitations.
 
-## ✨ Features
+## Quick start (recommended on Windows)
 
-### 🛒 Point of Sale
-- Barcode scanning for instant product lookup
-- Cart management with quantity adjustments and discounts
-- Cash, card, and mixed payment support
-- Automatic change calculation
-- Hold orders and resume them later
-- Customer open tabs
-- Configurable VAT / tax rate with per-transaction toggle
-- Receipt printing with store logo and custom footer
+Install Python 3.12. Extract the ZIP, then open a terminal in the extracted directory containing `main.py`.
 
-### 📦 Inventory
-- Add, edit, and delete products with images (JPEG / PNG / WebP)
-- Category management with **59 medical icons** (tablets, syrups, inhalers, antimalarials, ARVs, devices, body systems…) and 8 colours; icons show on category chips and every product tile
-- Blister-pack product tiles with stock pips (green, amber when low, hollow when sold out)
-- Expiry date tracking with automatic warnings
-- Low stock alerts
-- Custom barcode support
-- Cost price, sell price, and per-item profit tracking
+```powershell
+py -3.12 -m venv .venv
+.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
+python main.py
+```
 
-### 📊 Analytics Dashboard
-- **KPI summary strip** — Revenue, Profit, Items Sold, Transactions, Avg Sale, Margin
-- **Top Products by Revenue** — bar chart, top 10
-- **Top Products by Quantity** — bar chart, top 10
-- **Revenue & Profit Over Time** — line chart, group by day / week / month
-- **Sales by Category** — doughnut chart
-- Date range filtering (default: last 30 days)
-- Currency symbol synced live from Settings
-- **Single-PNG export** — entire dashboard in one image with KPI strip, all charts, and branded header
+For Linux/macOS use `python3 -m venv .venv` and `source .venv/bin/activate` instead of the first two commands. Linux Flet desktop may require an installed GTK runtime. Flet is pinned to 0.28.3 because the Python controls and packaging commands target that API. Optional Stockfish: install the executable for the host system, put it on PATH or set `STOCKFISH_PATH` to its absolute path before starting. The app otherwise uses its built-in time-bounded Python engine; no stockfish binary is bundled.
 
-### 👥 Customers & Users
-- Customer database with full order history
-- Staff accounts with granular role-based permissions
-- Secure bcrypt password hashing
-
-### 🔗 POS Link: sync between copies
-Keep several copies of POS (branches, or a back-office PC) in step. Each keeps its own database and works offline; changes merge when the link is back.
-- Over the **same router / Wi-Fi** (found automatically), a **direct ethernet cable**, or the **internet** (forward TCP 47321, or use Tailscale / ZeroTier)
-- Shares stock, products, categories, customers and sales; staff accounts and store settings are opt-in
-- Stock merges as signed movements, so two counters selling the same drug at once add up correctly
-- AES-256-GCM encrypted, single-use link codes, replay protection; control API is localhost-only
-- Off by default: **Link** in the left rail → turn on → create or enter a code
-
-### 🎨 Interface
-- Foil-and-capsule design system: left rail, blister-pack shelf, perforated dispensing slip
-- Six colourways including the dark **Night Shift**
-- Sora + Albert Sans fonts, bundled for offline use
-
-### 🌐 Multi-PC Network Support
-- **Standalone** — one machine runs everything
-- **Server mode** — one PC hosts the database
-- **Terminal mode** — additional tills connect over the local network
-
-### ⚙️ System
-- Multiple colour palette themes
-- Database backup
-- **System Reset** — wipes all records in-memory and on disk, restores default admin
-
----
-
-## 🚀 Build from Source
-
-### Prerequisites
-
-- [Node.js 18 or later](https://nodejs.org)
-- Windows 10 / 11 (for Windows builds)
-
-### One-click — Windows
-
-1. Extract the source folder
-2. Double-click **`BUILD.bat`**
-3. Installer appears in `dist\` automatically
-
-### Manual
+## Web locally, including online play
 
 ```bash
-# Clone
-git clone https://github.com/Elvismathu/pos.git
-cd pos
-
-# Install all dependencies (includes Chart.js — no CDN needed)
-npm install --legacy-peer-deps
-
-# Run in development
-npm start
-
-# Build installers (assets/dist is rebuilt automatically first)
-npm run dist:win       # → dist/POS-Setup-1.6.0.exe
+python -m pip install -r requirements-server.txt
+uvicorn backend.main:app --host 127.0.0.1 --port 8000
 ```
+
+Open http://127.0.0.1:8000 in a browser. The same FastAPI service hosts the Flet client at `/`, game endpoints under `/api/`, API documentation at `/docs`, and health at `/health`. Keep port 8000 for this local command; on Render the supplied PORT environment variable is used. This is a dynamic server-hosted Flet web app (not a static offline PWA).
+
+To test multiplayer: open the app from two browser profiles, tap the **Menu** icon to reveal navigation, then use **Online → Create**, copy the eight-character room code shown below the board, then **Online → Join** on the other profile. Creator plays White. Alternatively choose Find match in both sessions; the server pairs available casual public rooms. Native apps show the navigation via the **Menu** icon, then use **Online** and the **Hosted API URL** field with the same service's HTTPS base URL. Localhost HTTP is supported on desktop for development. On Android use the public HTTPS URL; emulator/device localhost is not the development computer.
+
+Online rooms enforce turn ownership, legal moves, two seats, private random bearer tokens, stale-position checks and resignation/draws. The Flet client polls every second while in a room and retries temporary connection failures; the backend also exposes authenticated WebSocket change notifications. Flet session reconnection retains room credentials while its session lives; a full browser refresh/new native session may lose credentials. There is no cloud identity or durable game recovery. Rooms are held in server memory, expire six hours after the last game action, and are lost on restart. Do not run multiple workers or instances.
+
+## Deploy to Render (single service)
+
+1. Push the contents of this project folder to a new GitHub repository (including hidden `.github` and `render.yaml`).
+2. Create a Render Blueprint from that repository using the provided `render.yaml`, or create a Python Web Service manually.
+3. Use build command `pip install -r requirements-server.txt`.
+4. Use start command `uvicorn backend.main:app --host 0.0.0.0 --port $PORT --workers 1`.
+5. Set health check to `/health`. The Blueprint sets Python 3.12.11.
+6. Open the public HTTPS URL after deployment succeeds. Use that URL for Windows/Android online rooms.
+
+Render may charge for a plan and free services may sleep. Review the selected plan before provisioning. No Render deployment has been performed. This single-service design is intended for development and private play; public scale needs rate limits, persistence, authentication, monitoring and load tests.
+
+## Build Windows and Android
+
+The client dependencies are separate from server-only dependencies to avoid packaging FastAPI and native server libraries into Android. See `pyproject.toml` for the application metadata. Flet 0.28.3 expects the Flutter 3.29.x toolchain.
+
+**Windows:** on Windows install Visual Studio with Desktop development with C++, Python 3.12, and the compatible Flutter SDK (or let Flet provision it). Then:
+
+```powershell
+python -m pip install -r requirements.txt
+flet build windows
+```
+
+Use the generated `build/windows/` directory (EXE plus required runtime files); do not distribute the EXE alone. A signed installer requires additional packaging/signing.
+
+**Android:** install the supported Android SDK, JDK and Flutter toolchain, then:
 
 ```bash
-npm test               # Run test suite
-npm run test:link      # POS Link: two real instances, 14 end-to-end checks
-npm run build:assets   # Rebuild assets/dist (CSS / JS bundles)
+python -m pip install -r requirements.txt
+flet build apk
 ```
 
----
+Check `build/apk/` for the APK and test on a device. For Play Store release use `flet build aab` and your own signing credentials; never commit signing secrets. Stockfish is optional only on supported hosts with an executable; the Python engine is the portable default.
 
-## 🚢 Releasing
+### Build both apps using GitHub Actions (no local Flutter installation required)
 
-```bash
-git tag v1.6.0
-git push origin v1.6.0
-```
-The **Release** workflow (`.github/workflows/release.yml`) runs the POS Link tests, builds the Windows installer and publishes it on the **Releases** page. It can also be started by hand from the Actions tab.
+The ZIP contains the repository files directly at its root, including the hidden `.github/workflows/` folder. Use a new GitHub repository or update your existing PyChess repository.
 
----
+1. Extract the ZIP. Upload the **contents** (not the enclosing folder or ZIP file) to the root of your GitHub repository, on its default branch (usually `main`). Make sure the workflow files are present under `.github/workflows/`. If uploading through a browser omits the hidden folder, use Git or GitHub Desktop instead.
+2. Open your repository's **Actions** tab. If prompted, enable workflows.
+3. Choose **Build Windows Desktop** or **Build Android APK** from the left sidebar.
+4. Click **Run workflow**, select your branch, then click the green **Run workflow** button again.
+5. Open the run after it completes successfully. Scroll to **Artifacts**.
 
-## 🗂️ Project Structure
+| Workflow | Workflow file | Artifact |
+|---|---|---|
+| Build Windows Desktop | `.github/workflows/windows-desktop.yml` | `PyChess-Studio-Windows` |
+| Build Android APK | `.github/workflows/android-apk.yml` | `PyChess-Studio-Android` |
+| Build and Publish Release Apps | `.github/workflows/release-apps.yml` | Windows ZIP and Android APK attached to tagged GitHub Release |
+| Chess regression tests | `.github/workflows/test.yml` | Test results in run logs; runs on pushes and pull requests |
 
-```
-pos/
-├── api/
-│   ├── db.js               # Shared NeDB singleton — all routes use one in-memory store
-│   ├── analytics.js        # /analytics/* endpoints
-│   ├── inventory.js        # Products and stock
-│   ├── transactions.js     # Sales and orders
-│   ├── customers.js        # Customer records
-│   ├── categories.js       # Product categories
-│   ├── settings.js         # Store configuration
-│   ├── users.js            # Staff accounts
-│   └── system.js           # Reset and backup
-├── assets/
-│   ├── js/
-│   │   ├── pos.js          # Core POS logic
-│   │   ├── drawers.js      # Category chips, product tiles, icon picker
-│   │   ├── med-icons.js    # 59 medical SVG icons
-│   │   ├── link-panel.js   # POS Link screen
-│   │   ├── analytics.js    # Analytics dashboard (Chart.js, export)
-│   │   └── checkout.js     # Payment handling
-│   ├── css/dispensary.css  # The design system (colourways via CSS variables)
-│   ├── fonts/dispensary/   # Sora + Albert Sans (bundled)
-│   └── images/             # Logo and icons
-├── sync/                   # POS Link: replica.js (merge rules), service.js (transport), crypto.js
-├── scripts/build-assets.js # Builds assets/dist
-├── tests/                  # POS Link integration test
-├── index.html              # Main UI (login + app)
-├── analytics-modal.html    # Analytics dashboard modal
-├── start.js                # Electron main process
-├── server.js               # Express server
-├── renderer.js             # Renderer bootstrap
-├── electron-builder.yml    # Installer config
-├── forge.config.js         # Forge config
-└── BUILD.bat               # One-click Windows build
-```
+**Windows UTF-8 workaround:** the Windows job sets `PYTHONUTF8=1` and `PYTHONIOENCODING=utf-8`, configures the PowerShell console to UTF-8 (code page 65001), and checks the Unicode bullet before calling Flet. This targets the reported `UnicodeEncodeError: 'charmap' codec can't encode character '\u25cf'` in redirected CI logs. Commit the revised workflow and start a new workflow run from the updated branch; rerunning an old commit may reuse its original workflow. A hosted Windows run is still needed to confirm the build.
 
----
+Download the Windows artifact, extract the entire archive, and launch the application EXE in that folder. Keep the accompanying data files and DLLs with it. Download and extract the Android artifact, then transfer the APK to a compatible Android device and install it for testing.
 
-## 🔧 First-Time Setup
+These build jobs are intentionally manual, so ordinary code changes do not consume native-build minutes. Artifacts are retained for 14 days, subject to repository settings. The Android workflow does not use a private release signing key; Flet's default testing signature is not suitable for a Play Store release or guaranteed to persist across separate hosted runners. A release keystore and signed release process are needed for distribution and reliable upgrades. The Windows output is a portable application, not a signed installer.
 
-1. Launch POS and sign in with `admin` / `admin`
-2. Open **Settings** (⚙ icon)
-3. Enter your store name, address, currency symbol, and VAT rate
-4. Upload a logo and set a receipt footer
-5. **Save Settings**
-6. Open **Users** and create accounts for your staff
+The build workflows are configured and their YAML and archive inclusion have been checked, but neither native build has been executed on GitHub Actions here. Inspect the runner logs and test the actual output on Windows and Android before redistribution.
 
----
+For your web app, follow the Render deployment section above. All three platforms use the same Python gameplay implementation; supply the deployed Render HTTPS URL in the native apps for online play.
 
-## 🌐 Network / Multi-Till Setup
+## What is implemented
 
-**Server machine** → Settings → Application → `Network Point of Sale Server`
+- Two selectable piece sets (12 original classic PNGs and 12 new Blender-rendered PNGs), 16 board color themes, highlighted selection/legal targets/last move and check, board flip, responsive mobile/desktop board sizing, persistent preferences and reduced-motion toggle.
+- Human versus computer as either color, local two-player, underpromotion choice, undo, resignation and explicit draw claims.
+- python-chess move generation, castling, en passant, mate, stalemate, automatic game-end and repetition rules, SAN history, PGN import and selectable export.
+- Asynchronous iterative-deepening Python search with alpha-beta pruning and bounded difficulty budgets (150 ms to 2.5 s, not a device benchmark), optional Stockfish UCI integration, position suggestions with evaluation and depth; analysis disabled during online play.
+- Four original mate-in-one practice positions; any valid mating move is accepted. Local profile and unique puzzle progress.
+- Invitation rooms, casual matchmaking, authenticated server-side move ownership, protected state endpoint, WebSocket notification endpoint and automatic polling client.
 
-**Each terminal** → Settings → Application → `Network Point of Sale Terminal`  
-→ Enter the server's IP address and a unique till number → Save
+## Validation
 
----
+Run `python -m pip install -r requirements-dev.txt`, then `python -m pip check` and `python -m pytest -q`.
 
-## ♻️ System Reset
+For 5.1.1, the exact reported error was reproduced with FastAPI 0.168.4. The pinned compatible setup passed all 19 tests and dependency checks; local Uvicorn startup, health, web root, 3D piece serving, OpenAPI, docs and room creation returned successful responses. Two dependency deprecation warnings remain non-fatal. The native GitHub Windows/Android and live Render deployments must still be run.
+The initial 5.1 delivery passed 18 regression tests: game rules and PGN, AI and puzzles, API routes/room authorization and matchmaking, WebSocket notifications, and actual Flet WebSocket protocol initialization/game input at desktop and mobile viewport sizes, plus responsive control-tree sizing, selection and capture markers, flipped capture counts, en passant, PGN numbering, and both complete asset sets. The tests do not constitute a visual browser screenshot test or a native packaging test. Flet 0.28.3, python-chess 1.999 and Python 3.12 were used. The test environment emitted two dependency deprecation warnings (pytest/anyio and Starlette TestClient/httpx), not failures.
 
-Settings → scroll to **Danger Zone** → **Reset & Renew System** → confirm twice.
+## Remaining work / limitations
 
-Clears all inventory, transactions, customers, categories, and settings from both memory and disk. Restores `admin` / `admin`.
-
----
-
-## 🛠️ Tech Stack
-
-| Layer | Library |
-|---|---|
-| Desktop shell | [Electron](https://electronjs.org) |
-| Backend API | [Express.js](https://expressjs.com) |
-| Database | [NeDB](https://github.com/seald-io/nedb) — embedded, fully offline |
-| Frontend | jQuery · Bootstrap 3 |
-| Charts | [Chart.js 4](https://www.chartjs.org) — bundled locally, no CDN |
-| Auth | [bcryptjs](https://github.com/dcodeIO/bcrypt.js) |
-| Build | [Electron Builder](https://www.electron.build) · [Electron Forge](https://www.electronforge.io) |
-
----
-
-## 🤝 Contributing
-
-Pull requests are welcome. For major changes please open an issue first to discuss the approach.
-
-1. Fork → create branch: `git checkout -b feat/my-feature`
-2. Commit: `git commit -m "feat: describe your change"` ([Conventional Commits](https://www.conventionalcommits.org))
-3. Push and open a PR against `main`
-
-See [CONTRIBUTING.md](CONTRIBUTING.md) and [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md).
-
----
-
-## 📄 License
-
-[MIT](LICENSE) © 2026 Elvismathu
-
----
-
-<div align="center">
-
-[Report a Bug](https://github.com/Elvismathu/pos/issues/new?template=bug_report.md) · [Request a Feature](https://github.com/Elvismathu/pos/issues/new?template=feature_request.md)
-
-</div>
+This is a tested development release, not a production-ready commercial multiplayer service. Full visual browser, Windows desktop, Android device, and live Render deployment tests have not been completed. No signed APK, EXE or installer is bundled. No cloud user registration, PostgreSQL, global leaderboard/Elo, durable games, timed matches, sound playback, drag-and-drop or full piece movement/capture animations are implemented. Original sound assets are retained for integration. Online rooms and matchmaking are casual/temporary and have no automated abuse prevention, account-based identity or anti-cheat. Stockfish requires a separately installed executable; it was not available for testing here. Review python-chess and Stockfish GPL licensing obligations before redistribution; the original project MIT license is preserved.

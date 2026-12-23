@@ -1,0 +1,26 @@
+[project]
+name = "pychess-studio"
+version = "5.1.4"
+description = "Cross-platform chess studio"
+requires-python = ">=3.10"
+dependencies = ["flet==0.28.3", "python-chess==1.999", "httpx==0.28.1"]
+
+[tool.flet]
+org = "com.pychess"
+product = "PyChess Studio"
+company = "PyChess"
+copyright = "Copyright 2026 PyChess Development Team"
+
+[tool.flet.app]
+path = "."
+exclude = ["legacy", "tests", "backend", ".venv", "build", ".pytest_cache", ".github", ".git", "tools", "docs"]
+
+[tool.flet.android]
+adaptive_icon_background = "#101719"
+
+[tool.flet.android.permission]
+"android.permission.INTERNET" = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

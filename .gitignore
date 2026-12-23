@@ -1,38 +1,9 @@
-# ── Dependencies ─────────────────────────────────────────────────────────────
-node_modules/
-
-# ── Build outputs ─────────────────────────────────────────────────────────────
-dist/
-out/
-release-builds/
-.webpack/
-
-# ── Logs ──────────────────────────────────────────────────────────────────────
-npm-debug.log*
-yarn-debug.log*
-yarn-error.log*
-*.log
-
-# ── OS files ──────────────────────────────────────────────────────────────────
-.DS_Store
-Thumbs.db
-desktop.ini
-
-# ── Editor / IDE ──────────────────────────────────────────────────────────────
-.vscode/
-.idea/
-*.suo
-*.ntvs*
-*.njsproj
-*.sln
-
-# ── Dev / temp ────────────────────────────────────────────────────────────────
-notes.txt
-TODO
-coverage/
-*.old*
+.venv/
+__pycache__/
+.pytest_cache/
+*.py[cod]
 .env
-.env.local
-
-# ── Generated package lock variants (keep yarn.lock or package-lock.json) ─────
-package.*.json
+build/
+dist/
+*.apk
+*.exe
