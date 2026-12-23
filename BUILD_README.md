@@ -7,8 +7,6 @@
 | **Node.js** | 18 or later | https://nodejs.org/en/download |
 | **Windows** | 10 / 11 | — |
 
-> **macOS / Linux users:** see the Alternative Commands section at the bottom.
-
 ---
 
 ## Quickest way — double-click to build
@@ -54,8 +52,6 @@ The installer appears in the `dist\` folder.
 | Goal | Command |
 |---|---|
 | Windows installer (electron-forge) | `npm run make-win` |
-| macOS DMG | `npm run build:mac` |
-| Linux .deb / .rpm | `npm run build:linux` |
 | Run in dev mode | `npm start` |
 
 ---

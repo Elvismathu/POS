@@ -10,7 +10,7 @@
 [![Downloads](https://img.shields.io/github/downloads/Elvismathu/pos/total?color=5cb85c)](https://github.com/Elvismathu/pos/releases)
 [![Build](https://github.com/Elvismathu/pos/actions/workflows/build.yml/badge.svg)](https://github.com/Elvismathu/pos/actions/workflows/build.yml)
 [![License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
-[![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-lightgrey)](https://github.com/Elvismathu/pos/releases/latest)
+[![Platform](https://img.shields.io/badge/platform-Windows-lightgrey)](https://github.com/Elvismathu/pos/releases/latest)
 
 **Fast, offline-first desktop POS system built for pharmacies.**  
 Works standalone, across tills on a network, or as separate branches that stay in step with **POS Link** (network, ethernet cable or internet).  
@@ -29,12 +29,8 @@ No internet required at runtime.
 | Platform | Installer |
 |---|---|
 | **Windows 10 / 11** | `POS-Setup-1.6.0.exe` |
-| **macOS** (Intel / Apple silicon) | `POS-1.6.0-x64.dmg` · `POS-1.6.0-arm64.dmg` |
-| **Linux (any)** | `POS-1.6.0-x86_64.AppImage` |
-| **Linux (Debian / Ubuntu)** | `POS-1.6.0-amd64.deb` |
-| **Linux (Fedora / RHEL)** | `POS-1.6.0-x86_64.rpm` |
 
-> Installers are unsigned, so Windows SmartScreen / macOS Gatekeeper may warn on first launch.
+> The installer is unsigned, so Windows SmartScreen may warn on first launch: choose **More info → Run anyway**.
 
 > After install, log in with **Username:** `admin` **Password:** `admin`
 
@@ -168,8 +164,6 @@ npm start
 
 # Build installers (assets/dist is rebuilt automatically first)
 npm run dist:win       # → dist/POS-Setup-1.6.0.exe
-npm run dist:mac       # → dist/POS-1.6.0-*.dmg
-npm run dist:linux     # → dist/*.AppImage, *.deb, *.rpm
 ```
 
 ```bash
@@ -186,7 +180,7 @@ npm run build:assets   # Rebuild assets/dist (CSS / JS bundles)
 git tag v1.6.0
 git push origin v1.6.0
 ```
-The **Release** workflow (`.github/workflows/release.yml`) runs the POS Link tests, builds the Windows, macOS and Linux installers and publishes them on the **Releases** page. It can also be started by hand from the Actions tab.
+The **Release** workflow (`.github/workflows/release.yml`) runs the POS Link tests, builds the Windows installer and publishes it on the **Releases** page. It can also be started by hand from the Actions tab.
 
 ---
 

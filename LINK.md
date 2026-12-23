@@ -31,4 +31,4 @@ Tests: `npm run test:link` (two real instances, 14 checks).
 git tag v1.6.0
 git push origin v1.6.0
 ```
-`.github/workflows/release.yml` runs the POS Link tests, builds the Windows installer (.exe), macOS (.dmg, Intel and Apple silicon) and Linux (.AppImage, .deb, .rpm), then publishes them on the repository's **Releases** page. You can also start it by hand from the Actions tab. Installers are unsigned, so Windows SmartScreen and macOS Gatekeeper will warn on first launch.
+`.github/workflows/release.yml` (the only workflow that builds the app) runs the POS Link tests, builds the Windows installer (`POS-Setup-<version>.exe`) and publishes it on the repository's **Releases** page. You can also start it by hand from the Actions tab. The installer is unsigned, so Windows SmartScreen will warn on first launch.

@@ -41,23 +41,5 @@ nsis:
   shortcutName: POS
   artifactName: "POS-Setup-${version}.exe"
 
-mac:
-  icon: assets/images/icon.png
-  category: public.app-category.business
-  artifactName: "POS-${version}-${arch}.${ext}"
-  target:
-    - target: dmg
-      arch: [x64, arm64]
-
-linux:
-  icon: assets/images/icon.png
-  maintainer: "Elvis Mathu <elvismathu001@gmail.com>"
-  category: Office
-  artifactName: "POS-${version}-${arch}.${ext}"
-  target:
-    - AppImage
-    - deb
-    - rpm
-
 # Files are uploaded to the GitHub Release by .github/workflows/release.yml
 publish: null
