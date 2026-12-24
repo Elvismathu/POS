@@ -14,9 +14,9 @@ Each copy keeps its own database and works offline; changes merge when the link 
 * **Internet:** forward TCP 47321 on the always-on computer's router (or use Tailscale/ZeroTier) and enter `address:47321`.
 
 Security: every message is AES-256-GCM encrypted with a key only the two paired computers hold; link codes are
-single-use (24 h); replayed/tampered packets are rejected; the control API is localhost-only.
-Stock is merged as signed movements (not last-write-wins), so two counters selling the same drug at once add up correctly.
-"Reset system" only empties the computer it is pressed on.
+single-use (24 h); replayed/tampered packets are rejected; the control API is localhost-only, session-authenticated and requires Settings permission.
+Stock is merged as signed movements (not last-write-wins). Offline sales are not cross-device reserved: reconcile any negative stock or conflicts after reconnection. Set distinct local till numbers.
+Unlink all peers before a local reset or restore. The old shared database server/terminal option is disabled.
 
 ## Category icons
 *Categories → +* opens the picker: 59 medical icons in six groups (search, e.g. "malaria") and 8 colours.
@@ -28,7 +28,7 @@ Tests: `npm run test:link` (two real instances, 14 checks).
 
 ## Releasing (GitHub Actions)
 ```
-git tag v1.6.0
-git push origin v1.6.0
+git tag v1.6.3
+git push origin v1.6.3
 ```
-`.github/workflows/release.yml` (the only workflow that builds the app) runs the POS Link tests, builds the Windows installer (`POS-Setup-<version>.exe`) and publishes it on the repository's **Releases** page. You can also start it by hand from the Actions tab. The installer is unsigned, so Windows SmartScreen will warn on first launch.
+`.github/workflows/release.yml` runs the complete regression suite, builds the Windows installer (`POS-Setup-<version>.exe`) and publishes it on the repository's **Releases** page. You can also start it by hand from the Actions tab. The installer is unsigned, so Windows SmartScreen will warn on first launch.

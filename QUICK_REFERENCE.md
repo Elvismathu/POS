@@ -11,7 +11,7 @@ A handy one-page reference for everyday use.
 | Username | `admin` |
 | Password | `admin` |
 
-> Change this after first login: **Users** → select admin → **Edit**
+> Fresh installations require a new administrator password upon first login.
 
 ---
 
@@ -38,7 +38,8 @@ A handy one-page reference for everyday use.
 | Remove an item | Click the × next to it in the cart |
 | Change quantity | Edit the quantity field in the cart |
 | Hold an order | Click **Hold** — resume it later from the Orders button |
-| Process payment | Click **Pay**, enter amount received, click **Confirm** |
+| Process payment | Click **Pay**, select Cash or Card, verify amount, click **Confirm** |
+| Refund | Open a paid sale from Ledger and record a full refund with reason; no automatic card refund or stock return |
 | Print receipt | Automatically prompted after payment |
 
 ---
@@ -88,18 +89,20 @@ Total Revenue · Total Profit · Items Sold · Transactions · Avg Transaction �
 
 - Clears: inventory, transactions, customers, categories, settings
 - Restores: default admin account (`admin` / `admin`)
-- Requires two confirmations
-- Cannot be undone — back up first if needed
+- Requires an administrator password and explicit confirmations; unlink peers first
+- Creates a pre-reset backup. Keep separately verified backups.
 
 ---
 
-## Network Mode
+## POS Link
 
-| Mode | Setting |
+| Mode | How |
 |---|---|
 | Single machine | Standalone Point of Sale |
-| Main server | Network Point of Sale Server |
-| Additional till | Network Point of Sale Terminal → enter server IP + till number |
+| Additional till | Configure a unique local till number; pair via the Link panel |
+| Remote branch | Encrypted POS Link over a supported network; see LINK.md |
+
+Legacy shared-database modes are disabled.
 
 ---
 
@@ -107,8 +110,8 @@ Total Revenue · Total Profit · Items Sold · Transactions · Avg Transaction �
 
 | Problem | Fix |
 |---|---|
-| Blank screen | Press `Ctrl + R` to reload |
+| Blank screen | Use View → Refresh; verify any interrupted checkout before retrying |
 | Receipt not printing | Check default printer in Windows Settings |
 | Wrong currency showing | Update the Currency Symbol in Settings and save |
-| Forgot password | Use System Reset (clears all data) |
+| Forgot password | Ask another authorized administrator; do not wipe the database |
 | Analytics shows `$` | Save your currency symbol in Settings, then reopen Analytics |

@@ -1,3 +1,0 @@
--r requirements.txt
--r requirements-server.txt
-pytest==9.2.0

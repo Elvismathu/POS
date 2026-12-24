@@ -1,62 +1,285 @@
-# POS v1.6.2 — Integrity and Security
+<div align="center">
 
-Local Electron + Node.js pharmacy point of sale, with NeDB databases, receipt printing, inventory, Ledger, Insights and optional POS Link.
+<img src="assets/images/logo.svg" alt="POS Logo" width="160"/>
 
-## Run on Windows
-Install Node.js 20 or newer. Extract the archive and open a terminal in the directory containing `package.json`.
+# POS●
 
-```bat
+### Pharmacy Point of Sale
+
+[![Version](https://img.shields.io/badge/version-1.6.3-2b3cf0)](https://github.com/Elvismathu/pos/releases/latest)
+[![Downloads](https://img.shields.io/github/downloads/Elvismathu/pos/total?color=5cb85c)](https://github.com/Elvismathu/pos/releases)
+[![Build](https://github.com/Elvismathu/pos/actions/workflows/build.yml/badge.svg)](https://github.com/Elvismathu/pos/actions/workflows/build.yml)
+[![License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![Platform](https://img.shields.io/badge/platform-Windows-lightgrey)](https://github.com/Elvismathu/pos/releases/latest)
+
+**Fast, offline-first desktop POS system built for pharmacies.**  
+Works standalone or across independently stored tills and branches that stay in step with **POS Link** (network, ethernet cable or internet).  
+No internet required at runtime.
+
+[**Download**](#-download) · [**Screenshots**](#-screenshots) · [**Features**](#-features) · [**Build**](#-build-from-source) · [**Contributing**](#-contributing)
+
+</div>
+
+---
+
+## 📦 Download
+
+> **[→ Get the latest release](https://github.com/Elvismathu/pos/releases/latest)**
+
+| Platform | Installer |
+|---|---|
+| **Windows 10 / 11** | `POS-Setup-1.6.3.exe` |
+
+> The installer may be unsigned; verify its source before running it. This source archive does not include a prebuilt installer.
+
+> On a fresh installation, log in with **Username:** `admin` **Password:** `admin`, then set a new password when prompted.
+
+---
+
+## 📸 Screenshots
+
+| Login | Counter |
+|:---:|:---:|
+| ![Login](screenshots/login.png) | ![POS](screenshots/pos.png) |
+
+| Category icon picker | POS Link |
+|:---:|:---:|
+| ![Category icons](screenshots/category-icons.png) | ![POS Link](screenshots/link.png) |
+
+| Sales ledger | Analytics dashboard |
+|:---:|:---:|
+| ![Ledger](screenshots/ledger.png) | ![Analytics](screenshots/analytics.png) |
+
+| Settings | Colourways |
+|:---:|:---:|
+| ![Settings](screenshots/settings.png) | ![Colourways](screenshots/themes.png) |
+
+| Night Shift colourway | |
+|:---:|:---:|
+| ![Night Shift](screenshots/night-shift.png) | |
+
+| The 59 medical icons |
+|:---:|
+| ![Icon library](screenshots/icon-library.png) |
+
+---
+
+## ✨ Features
+
+### 🛒 Point of Sale
+- Barcode scanning for instant product lookup
+- Cart management with quantity adjustments and discounts
+- Cash payments and manual card payment recording (no bank/card processing integration)
+- Automatic change calculation
+- Persistent drafts, held orders and report filters after refresh
+- Idempotent checkout with durable stock/sale recovery
+- Hold orders and resume them later
+- Customer open tabs
+- Configurable store VAT / tax rate and enable/disable setting
+- Receipt printing with store logo and custom footer
+
+### 📦 Inventory
+- Add, edit, and delete products with images (JPEG / PNG / WebP)
+- Category management with **59 medical icons** (tablets, syrups, inhalers, antimalarials, ARVs, devices, body systems…) and 8 colours; icons show on category chips and every product tile
+- Blister-pack product tiles with stock pips (green, amber when low, hollow when sold out)
+- Expiry date tracking with automatic warnings
+- Low stock alerts
+- Custom barcode support
+- Cost price, sell price, and per-item profit tracking
+
+### 📊 Analytics Dashboard
+- **KPI summary strip** — Revenue, Profit, Items Sold, Transactions, Avg Sale, Margin
+- **Top Products by Revenue** — bar chart, top 10
+- **Top Products by Quantity** — bar chart, top 10
+- **Revenue & Profit Over Time** — line chart, group by day / week / month
+- **Sales by Category** — doughnut chart
+- Date range and cashier/till filtering, using the same paid-sales totals as the ledger
+- Currency symbol synced live from Settings
+- **Single-PNG export** — entire dashboard in one image with KPI strip, all charts, and branded header
+
+### 👥 Customers & Users
+- Customer directory and customer held orders
+- Staff accounts with granular role-based permissions
+- Bcrypt password hashing, mandatory default password replacement and authenticated, permission-checked APIs
+
+### 🔗 POS Link: sync between copies
+Keep several copies of POS (branches, or a back-office PC) in step. Each keeps its own database and works offline; changes merge when the link is back.
+- Over the **same router / Wi-Fi** (found automatically), a **direct ethernet cable**, or the **internet** (forward TCP 47321, or use Tailscale / ZeroTier)
+- Shares stock, products, categories, customers and sales; staff accounts and store settings are opt-in
+- Stock merges as signed movements, so two counters selling the same drug at once add up correctly
+- AES-256-GCM encrypted, single-use link codes, replay protection; control API is localhost-only
+- Off by default: **Link** in the left rail → turn on → create or enter a code
+
+### 🎨 Interface
+- Foil-and-capsule design system: left rail, blister-pack shelf, perforated dispensing slip
+- Six colourways including the dark **Night Shift**
+- Sora + Albert Sans fonts, bundled for offline use
+
+### 🌐 Multi-PC Network Support
+- **Standalone** — one machine runs everything, with authenticated local API
+- **Multiple tills** — configure a unique till number on each device and pair with POS Link
+- The old shared-database Server/Terminal modes are disabled; Link does not reserve inventory across offline tills
+
+### ⚙️ System
+- Multiple colour palette themes
+- Administrator-only full ZIP backup and validated, staged restore
+- **System Reset** — administrator password and explicit confirmation; a pre-reset backup is retained, and default admin is restored
+
+---
+
+## 🚀 Build from Source
+
+### Prerequisites
+
+- [Node.js 20 or later](https://nodejs.org)
+- Windows 10 / 11 (for Windows builds)
+
+### One-click — Windows
+
+1. Extract the source folder
+2. Double-click **`BUILD.bat`**
+3. Installer appears in `dist\` automatically
+
+### Manual
+
+```bash
+# Clone
+git clone https://github.com/Elvismathu/pos.git
+cd pos
+
+# Install all dependencies (includes Chart.js — no CDN needed)
 npm ci --legacy-peer-deps
+
+# Run in development
 npm start
+
+# Build installers (assets/dist is rebuilt automatically first)
+npm run dist:win       # → dist/POS-Setup-1.6.3.exe
 ```
 
-On a **new** installation the initial account is `admin / admin`; the app requires you to replace that password with a new one before use. Existing users and records are preserved. Sign in again after closing the program (renderer refresh retains the active session). Enter store details and currency in Settings. No chess/Python/Flet runtime is used by POS.
-
-## Update safely
-
-1. Use the existing app's **File > Backup** to create a backup before installing, then close every POS window.
-2. Extract this project separately, or copy its source into your POS repository including the hidden `.github` folder. Do not copy or delete your live databases.
-3. Launch with the commands above. The application name and database path are unchanged: on Windows the database folder is normally `%APPDATA%\pos\server\databases`.
-4. Use **View > Refresh** (or Ctrl+R) to verify that your active cart, quantities, discount, customer, open report section and date filters survive a renderer reload. Payment-entry fields are intentionally not restored; confirm payment from the actual receipt or recovered transaction.
-5. If this is a multi-till installation, verify the **local till number** in Settings on each device and use POS Link. The old unauthenticated central network terminal mode is intentionally disabled.
-6. Check existing legacy barcode duplicates and dates. New barcodes are stored as strings; previously stripped leading zeros cannot be guessed. Correct old ambiguous or invalid records manually.
-
-### Build Windows installer
-
-```bat
-npm ci --legacy-peer-deps
-npm run dist:win
+```bash
+npm run test:all       # Run all regression and integration suites
+npm run test:link      # POS Link: two real instances, 14 end-to-end checks
+npm run build:assets   # Rebuild assets/dist (CSS / JS bundles)
 ```
 
-The resulting installer should be `dist\POS-Setup-1.6.2.exe`. Alternatively run `BUILD.bat`. GitHub Actions supports tags such as `v1.6.2` using the Windows release workflow. Do not reuse an older tag.
+---
 
-## Reporting and checkout behavior
+## 🚢 Releasing
 
-- Ledger and Insights share a local calendar date range, cashier and till filters. Insights includes **paid transactions only**; the unpaid ledger is a separate view. Apply dates in either view to change both.
-- Revenue uses the recorded final sale total (including any tax and after discounts). Product and category totals allocate that same final amount proportionately across items, in cents. Profit uses revenue excluding collected tax minus recorded purchase cost. Profit is a gross estimate, not net operating profit.
-- New sales record unit purchase cost and category at checkout. Enter purchase cost in the product editor when known. Legacy sales with missing historical cost show unavailable profit rather than false zero-cost margins; no historic cost is invented.
-- Completed checkout clears the draft and held order reference. Held orders reduce inventory only upon payment. The app uses a durable checkout journal and stable stock movement IDs to recover interrupted sales without deducting stock twice. Backend calculates prices, discount, tax, exact payment and change; expired/invalid-expiry medicines cannot be sold.
-- Dashboard requests are canceled/ignored when the Insights modal is closed. It reloads from a single sales snapshot upon reopening; an empty period shows zero totals and empty graph states.
-- Factory reset is deliberately separate from refresh, requires administrator password and double confirmation, and is blocked while devices are linked. Back up before ever using it.
+```bash
+git tag v1.6.3
+git push origin v1.6.3
+```
+The **Release** workflow (`.github/workflows/release.yml`) runs all regression and integration tests, builds the Windows installer and publishes it on the **Releases** page. It can also be started by hand from the Actions tab.
 
-## Tests
+---
 
-```bat
-npm run test:all
-npm audit --omit=dev
-npm run build:assets
+## 🗂️ Project Structure
+
+```
+pos/
+├── api/
+│   ├── db.js               # Shared NeDB singleton — all routes use one in-memory store
+│   ├── analytics.js        # /analytics/* endpoints
+│   ├── inventory.js        # Products and stock
+│   ├── transactions.js     # Sales and orders
+│   ├── customers.js        # Customer records
+│   ├── categories.js       # Product categories
+│   ├── settings.js         # Store configuration
+│   ├── users.js            # Staff accounts
+│   └── system.js           # Reset and backup
+├── assets/
+│   ├── js/
+│   │   ├── pos.js          # Core POS logic
+│   │   ├── drawers.js      # Category chips, product tiles, icon picker
+│   │   ├── med-icons.js    # 59 medical SVG icons
+│   │   ├── link-panel.js   # POS Link screen
+│   │   ├── analytics.js    # Analytics dashboard (Chart.js, export)
+│   │   └── checkout.js     # Payment handling
+│   ├── css/dispensary.css  # The design system (colourways via CSS variables)
+│   ├── fonts/dispensary/   # Sora + Albert Sans (bundled)
+│   └── images/             # Logo and icons
+├── sync/                   # POS Link: replica.js (merge rules), service.js (transport), crypto.js
+├── scripts/build-assets.js # Builds assets/dist
+├── tests/                  # Utility, report, API, UI and Link regression tests
+├── index.html              # Main UI (login + app)
+├── analytics-modal.html    # Analytics dashboard modal
+├── start.js                # Electron main process
+├── server.js               # Express server
+├── renderer.js             # Renderer bootstrap
+├── electron-builder.yml    # Installer config
+├── forge.config.js         # Forge config
+└── BUILD.bat               # One-click Windows build
 ```
 
-See `POS-AUDIT.md` for verified results, limitations and a Windows acceptance checklist. Unrelated older chess source was retained; its conflicting workflows and Render configuration were archived under `legacy/chess-config` so a POS release does not build the wrong application.
+---
 
-## Security and recovery changes
+## 🔧 First-Time Setup
 
-- The business HTTP API now binds to loopback and requires a signed-in user and role permission. The POS Link encrypted peer listener remains separate. Admin password change is mandatory for default credentials; password hashes are never returned by the business user API.
-- Electron uses an isolated renderer with Node integration disabled and a narrow preload bridge. The old central terminal mode and unconfigured automatic updater were removed/disabled; use POS Link and verified manual installer releases.
-- Staff permissions are explicit and revocations take effect immediately server-side. The administrator cannot be deleted. Card payments are recorded, not transmitted to a terminal; only a non-sensitive reference may be stored.
-- Checkout stock, receipt settings and money values are authoritative on the backend; interrupted operations recover before subsequent business operations. Do not manually open or edit live database files. Legacy records lacking original receipt settings or purchase cost are clearly marked/handled.
-- Customer directory supports existing numeric and string IDs, edit and delete. Deletion and edits require store-management permissions; held customers cannot be deleted.
-- Administrators can record a full manual refund from Ledger. The reversal is a separate signed transaction, with reason and original order reference. It does not move funds through a payment gateway and the UI deliberately does not replenish medicine stock, to avoid unsafe returns; inspect and adjust inventory separately.
-- Backup includes database files, stock movements, deletion history, checkout journal and uploads. Restore validates the hash and staged files, closes the app and activates only on next startup. The prior active database/ uploads survive in a recovery folder. Disable Link and unlink peers before restoration/reset. The separate peer keys/configuration and browser drafts are not portable backup data. Protect ZIP files: they contain sensitive store records.
-- Factory reset creates a pre-reset recovery backup and requires the administrator's current password.
-- Do not treat offline linked stock as a reservation; connected devices may still have stale quantities if offline. Use online reconciliation and physical stock checks.
+1. Launch POS and sign in with `admin` / `admin` on a fresh install; replace the default password when prompted.
+2. Open **Settings** (⚙ icon)
+3. Enter your store name, address, currency symbol, and VAT rate
+4. Upload a logo and set a receipt footer
+5. **Save Settings**
+6. Open **Users** and create accounts for your staff
+
+---
+
+## 🌐 Network / Multi-Till Setup
+
+Configure a unique till number in Settings on each device. Sign in with a permitted account, open **Link** in the left rail, turn it on and use a one-time pairing code. See [LINK.md](LINK.md). Use a private network for remote locations. Offline stock conflicts still require reconciliation.
+
+---
+
+## ♻️ System Reset
+
+Settings → scroll to **Danger Zone** → **Reset & Renew System** → enter the current administrator password and confirm. Unlink devices before resetting.
+
+Clears all inventory, transactions, customers, categories, and settings from both memory and disk after creating a recovery backup. Restores `admin` / `admin`; change the password at the next login.
+
+---
+
+## ✅ Validation
+
+See [RELEASE-VALIDATION.md](RELEASE-VALIDATION.md) for the automated checks and Windows acceptance checklist before upgrading a live pharmacy.
+
+---
+
+## 🛠️ Tech Stack
+
+| Layer | Library |
+|---|---|
+| Desktop shell | [Electron](https://electronjs.org) |
+| Backend API | [Express.js](https://expressjs.com) |
+| Database | [NeDB](https://github.com/seald-io/nedb) — embedded, fully offline |
+| Frontend | jQuery · Bootstrap 3 |
+| Charts | [Chart.js 4](https://www.chartjs.org) — bundled locally, no CDN |
+| Auth | [bcryptjs](https://github.com/dcodeIO/bcrypt.js) |
+| Build | [Electron Builder](https://www.electron.build) · [Electron Forge](https://www.electronforge.io) |
+
+---
+
+## 🤝 Contributing
+
+Pull requests are welcome. For major changes please open an issue first to discuss the approach.
+
+1. Fork → create branch: `git checkout -b feat/my-feature`
+2. Commit: `git commit -m "feat: describe your change"` ([Conventional Commits](https://www.conventionalcommits.org))
+3. Push and open a PR against `main`
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) and [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md).
+
+---
+
+## 📄 License
+
+[MIT](LICENSE) © 2026 Elvismathu
+
+---
+
+<div align="center">
+
+[Report a Bug](https://github.com/Elvismathu/pos/issues/new?template=bug_report.md) · [Request a Feature](https://github.com/Elvismathu/pos/issues/new?template=feature_request.md)
+
+</div>

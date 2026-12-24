@@ -15,12 +15,12 @@
 2. Double-click **`BUILD.bat`**.
 3. The script will:
    - Check Node.js is installed
-   - Run `npm install`
+   - Run `npm ci --legacy-peer-deps`
    - Build the installer
    - Open the output folder automatically
 4. Your installer will be at:
    ```
-   dist\POS-Setup-1.6.2.exe
+   dist\POS-Setup-1.6.3.exe
    ```
 
 ---

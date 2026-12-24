@@ -11,7 +11,7 @@
   const base = () => 'http://localhost:' + window.POSBridge.environment().port + '/api/sync';
   const call = (method, path, body) => new Promise((resolve, reject) => {
     $.ajax({ url: base() + path, method, contentType: 'application/json', data: body ? JSON.stringify(body) : undefined, dataType: 'json' })
-      .done(resolve).fail((x) => reject(new Error((x.responseJSON && x.responseJSON.error) || 'Could not reach the Link service.')));
+      .done(resolve).fail((x) => reject(new Error((x.responseJSON && x.responseJSON.error) || (x.status ? 'Link service answered ' + x.status + '.' : 'Could not reach the Link service on port ' + window.POSBridge.environment().port + '.'))));
   });
   const SHARE = [
     ['inventory', 'Stock & products'], ['categories', 'Categories'], ['customers', 'Customers'],
@@ -127,7 +127,14 @@
     if (parts.log) $('#lk-log').html(logHTML());
   }
   async function refresh(parts) {
-    try { S = await call('GET', '/status'); } catch (e) { S = null; $('#link-chip').attr('class', 'link-chip off'); $('#link-chip-text').text('Link unavailable'); return; }
+    try { S = await call('GET', '/status'); } catch (e) {
+      S = null;
+      $('#link-chip').attr('class', 'link-chip bad'); $('#link-chip-text').text('Link unavailable');
+      $('#link-dot').attr('class', 'link-dot bad');
+      if ($('#linkModal').hasClass('in')) $('#link-body').html('<div class="lk-sec"><div class="lk-alert">The Link service could not be reached: ' + esc(e.message) + '</div><p class="lk-hint">Retrying automatically. If this persists, sign in again or restart the app.</p></div>');
+      return;
+    }
+    if ($('#linkModal').hasClass('in') && !$('#lk-top').length) { shell(); parts = { top: true, devices: true, log: true, add: true }; }
     paintAll(parts || { top: true, devices: true, log: true, add: !$('#lk-add').children().length });
   }
   const act = async (fn) => { try { S = await fn(); } catch (e) { ui.msg = { kind: 'bad', text: e.message }; } };

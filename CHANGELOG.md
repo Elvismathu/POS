@@ -1,3 +1,11 @@
+# v1.6.3 — Redesign integrity release
+
+- Rebased both earlier persistence/reporting and integrity/security corrections on the original POS-only redesign.
+- Preserved source artwork, fonts, colourways, redesigned screens, and README branding.
+- Preserved detailed Link service errors and automatically restore the panel when connectivity returns.
+- Expanded packaged-renderer regression coverage: reload drafts, restore dates, verify discounted sales against Insights and reopen ledger after checkout.
+- Use a single npm lockfile and restored POS-only Windows build, release and test workflows.
+
 # v1.6.2 — Integrity and Security
 - Authenticated loopback API, server roles, forced default-password change, no hash disclosure, session invalidation.
 - Checkout journal and idempotent stock movements; authoritative totals/expiry/till/cashier; receipt snapshots and manual full refund.

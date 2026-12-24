@@ -189,6 +189,7 @@ async function syncPeer(peer) {
     let pull = Math.max(0, peer.cursors.pull - OVERLAP);
     let push = Math.max(0, peer.cursors.push - OVERLAP);
     for (let i = 0; i < 400; i++) {
+      if (!S.enabled || peer.paused) return;
       const used = peer.effective || peer.share;
       const out = await replica.exportSince(push, LIMIT, meet(peer.share, used), peer.id);
       if (!S.enabled || peer.paused) return;

@@ -1,139 +1,55 @@
-# POS – Installation Guide
+# POS – Installation and upgrade guide (Windows)
 
-## Option 1 — Install from a release (recommended)
+This archive contains the full v1.6.3 source. It does not contain a prebuilt installer.
 
-This is the easiest way for end users who just want to run POS.
+## Upgrade an existing installation
 
-1. Go to the [Releases page](https://github.com/Elvismathu/POS/releases/latest).
-2. Download the installer for your platform:
+1. Back up the existing records with **File → Backup** (or your previous version's supported backup procedure). Keep a separate copy of the existing data directory while POS is closed.
+2. Close all POS processes. Build the new installer as described below, or run the updated source on a separate test machine/profile first.
+3. Do not delete the existing database directory or reset the system during an upgrade. Test the upgrade on a copy of the data before using the new version on a live till.
+4. Verify staff accounts, stock, existing sales, held orders and store settings. See [RELEASE-VALIDATION.md](RELEASE-VALIDATION.md) for the acceptance checklist.
 
-   | Platform | File to download |
-   |---|---|
-   | Windows 10 / 11 | `POS-Setup-x.x.x.exe` |
-   | macOS | `POS-x.x.x.dmg` |
-   | Ubuntu / Debian | `pos_x.x.x_amd64.deb` |
-   | Fedora / RHEL | `pos-x.x.x.x86_64.rpm` |
+## Build the Windows installer
 
-3. Run the installer and follow the wizard.
-4. Launch **POS** from your desktop or Start Menu.
-5. Log in with the default credentials:
-   - **Username:** `admin`
-   - **Password:** `admin`
+**Prerequisites:** Windows 10/11, Node.js 20 or later, npm, internet for dependencies and build tools.
 
-> ⚠️ Change the admin password in **Settings → Users** after first login.
+- Extract the ZIP, open its POS-main folder, then double-click `BUILD.bat`.
+- Alternatively, open PowerShell in the source folder:
 
----
-
-## Option 2 — Build from source (Windows, one click)
-
-For users who have downloaded the source code and want to build the installer themselves.
-
-**Prerequisite:** [Node.js 18 or later](https://nodejs.org/en/download)
-
-1. Extract the source folder anywhere on your Windows PC.
-2. Double-click **`BUILD.bat`**.
-3. The script will install dependencies and build the installer automatically.
-4. When the build finishes, the output folder opens automatically. Your installer is:
-   ```
-   dist\POS-Setup-x.x.x.exe
-   ```
-
----
-
-## Option 3 — Build from source (manual / all platforms)
-
-**Prerequisites:** Node.js 18+, Git
-
-```bash
-# Clone the repository
-git clone https://github.com/Elvismathu/POS.git
-cd POS
-
-# Install dependencies
-npm install --legacy-peer-deps
-
-# Build for your platform
-npm run build:win      # Windows → dist/*.exe
-npm run build:mac      # macOS  → dist/*.dmg
-npm run build:linux    # Linux  → dist/*.deb + *.rpm
+```powershell
+npm ci --legacy-peer-deps
+npm run test:all
+npm run dist:win
 ```
 
----
+Find the installer in `dist\POS-Setup-1.6.3.exe`. An unsigned installer may prompt a Windows warning; verify its source before running it.
 
-## First-Time Setup
+To start directly from the source, use `npm start` after installing dependencies. The asset build is automatic. GitHub Actions can also build the Windows installer. Additional platforms are not validated by this release.
 
-After launching POS for the first time:
+## First-time setup
 
-1. **Log in** — username: `admin`, password: `admin`
-2. Open **Settings** (⚙ gear icon in the toolbar)
-3. Fill in your store details:
-   - Store name, address, contact number
-   - Currency symbol (e.g. `KES`, `USD`, `£`)
-   - VAT number and percentage (toggle "Charge VAT" if applicable)
-   - Upload your store logo
-   - Add a receipt footer message
-4. Click **Save Settings**
-5. Go to **Users** and add your staff accounts with appropriate permissions
+1. For a fresh database, sign in with `admin` / `admin`; replace the password when prompted.
+2. Open **Settings**, fill in store name, address, contact, currency (e.g. KES), VAT configuration, receipt footer and optional logo.
+3. Set a distinct local till number for each device. Save Settings.
+4. Open **Users** and add individual staff accounts with the required permissions.
+5. Add product categories and stock, check expiry dates, and test receipts with the intended printer.
 
----
+## Multiple tills
 
-## Network / Multi-PC Setup
+Each PC runs independently. A staff member with Settings permission can use **Link** in the left rail, turn it on, and pair computers using a single-use code. Follow [LINK.md](LINK.md). The earlier shared-database Server/Terminal mode is disabled in this secured version. POS Link replicates data; offline stock availability is not globally reserved.
 
-POS supports a server + terminal architecture for multiple tills.
+## Backup, restore and reset
 
-### Server machine
-1. Open Settings → Application → select **"Network Point of Sale Server"**
-2. Note the machine's local IP address (e.g. `192.168.1.10`)
+Use **File → Backup** as an administrator to save a full ZIP snapshot. Protect the ZIP as sensitive store data. To restore, sign in as an administrator, unlink peers first, and select **File → Restore**. The validated archive is staged and applied before loading the database on restart; a prior-data recovery folder is retained.
 
-### Each terminal
-1. Open Settings → Application → select **"Network Point of Sale Terminal"**
-2. Enter the **Server IP Address** of the server machine
-3. Set a unique **Till Number** for this terminal
-4. Click **Save Settings**
-
-All terminals will now share the same database on the server machine.
-
----
-
-## Resetting the System
-
-To wipe all data and start fresh:
-
-1. Open **Settings** (⚙ icon)
-2. Scroll to the **Danger Zone** section at the bottom
-3. Click **Reset & Renew System**
-4. Confirm twice when prompted
-5. The system clears all records and reloads with the default admin account
-
-> This cannot be undone. Consider using **Backup** first.
-
----
+For a deliberate fresh start, use **Settings → Danger Zone → Reset & Renew System** as an administrator. Enter the current password and confirm the operation. All store records are cleared after creating a recovery backup. It is not a password-recovery shortcut.
 
 ## Troubleshooting
 
-**App won't start on Windows**
-- Make sure you ran the installer (not just extracted a zip)
-- Try running as Administrator if you see permission errors
+- Blank or stale screen: use **View → Refresh**. A refresh should retain an unpaid draft, report filters and saved data. Check any visible error notice before attempting another sale.
+- Forgotten password: ask another authorized administrator to reset the account. Do not reset the database merely to regain access.
+- Printer: check the Windows default printer and run a test receipt.
+- Link unavailable: verify your Settings permission, reopen Link, and follow the displayed diagnostic. Check network connectivity.
+- Before live use, complete the acceptance checklist linked above.
 
-**Blank screen on launch**
-- Right-click the app → Reload, or press `Ctrl + R`
-
-**Port conflict error in logs**
-- Another instance of POS is already running — close it first
-
-**Receipt printer not working**
-- Ensure your printer is set as the default Windows printer
-- Use the browser's print dialog that appears after checkout
-
-**Lost admin password**
-- Use **Reset & Renew System** in Settings to restore the default `admin` / `admin` credentials (this clears all data)
-
----
-
-## Uninstalling
-
-**Windows:** Go to Settings → Apps → POS → Uninstall  
-**macOS:** Drag POS from Applications to Trash  
-**Linux:** `sudo apt remove pos` or `sudo rpm -e pos`
-
-Your database files are stored separately in your user data folder and are not removed by uninstalling.
+Uninstalling the Windows application should not be treated as a secure database deletion procedure.

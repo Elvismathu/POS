@@ -1,6 +1,6 @@
-# POS v1.6.2 release-candidate validation
+# POS v1.6.3 release-candidate validation
 
-**24 December 2026 — source release.** This is the corrected version following the v1.6.1 deep audit; the previous archive remains unchanged.
+**24 December 2026 — source release.** Reapplied the two earlier correction passes (v1.6.1 and v1.6.2) to the newly supplied POS-main-redesign (4).zip. This archive is a new source version; both previous archives and the original redesign remain unchanged. The redesign was verified against the previous base before porting the actual POS changes. All original visual artwork, styles, fonts, screenshots and icon library are retained; unrelated chess sources were not imported. The original Link failure diagnostics are preserved in the secured session-authenticated implementation.
 
 ## Results
 
@@ -9,21 +9,24 @@
 | Utility tests | 18 | 0 |
 | Report/workspace/chart regression tests | 4 | 0 |
 | Real authenticated Express + NeDB integrity tests (including suite parent) | 13 | 0 |
-| Packaged browser renderer smoke checks (simulated DOM and isolated HTTP server) | 10 | 0 |
+| Packaged browser renderer smoke checks (simulated DOM and isolated HTTP server) | 16 | 0 |
 | POS Link integration checks (two actual servers, real sockets) | 14 | 0 |
-| Total | 59 | 0 |
+| Total | 65 | 0 |
 
-The groups above were run against the corrected source. The final Link fixture was updated to explicitly use the configured second till number, after backend validation correctly refused the incorrect till. Fault-injection tests intentionally produce an error log when storage is interrupted; these tests passed when the recovery journal restored consistent stock and sales. This suite contains numerous assertions and covers the prior audit's reported failure categories; it is not a claim of 100% coverage or a rerun of the previous exact 96 individual checks.
+All groups above were rerun against the merged v1.6.3 source. The expanded UI suite simulates closing and recreating the packaged renderer, restoring a draft with discount and report dates, checking the recorded Card payment against Ledger and Insights, and reopening the ledger after the completed checkout with an empty cart. The Link fixture explicitly uses the configured second till number. Fault-injection tests intentionally produce an error log when storage is interrupted; these tests passed when the recovery journal restored consistent stock and sales. This suite contains numerous assertions and covers the prior audit's reported failure categories; it is not a claim of 100% coverage or a rerun of the previous exact 96 individual checks.
 
 - Production registry scan: `npm audit --omit=dev` returned 0 known vulnerabilities (0 critical/high/moderate/low) against the updated production lockfile. This is a time-sensitive advisory result, not a security guarantee; development dependencies are not included.
 - Asset build completed; generated browser bundle parses and runs with no observed renderer execution errors in the smoke test.
 - Lockfile resolution: `npm ci --legacy-peer-deps --ignore-scripts --dry-run` passed.
-- Actual Electron native/headless startup could not be validated: the execution environment blocks Chromium's process-singleton socket and D-Bus. No Windows installer was built or run in this environment. No printer, barcode-scanner hardware, physical cash/card terminal, or live pharmacy database was tested. Use the acceptance test below before live operation.
+- Native Electron startup was not validated for this source release; the preceding environment run was blocked by Chromium process-singleton socket and D-Bus restrictions. No Windows installer was built or run in this environment. No printer, barcode-scanner hardware, physical cash/card terminal, or live pharmacy database was tested. Use the acceptance test below before live operation.
 
 ## Correction matrix
 
 | Audit area | Correction |
 |---|---|
+| Refresh and navigation | Persist cashier/till-scoped cart, selected report dates, and section; recover committed checkout without repeating the sale. |
+| Ledger and Insights | Shared date/cashier/till selection, authoritative paid-sales aggregation, deterministic chart lifecycle, stale-response protection, local chart library. |
+| Link user interface | Preserve detailed failure messages; automatically rebuild the panel after recovery; stop new exchanges while disabled or paused. |
 | Authentication and data exposure | Business API loopback-only, session token, roles, no password hash returned, default password replacement, logout/role changes enforced. |
 | Multiple application processes | OS-level Electron single-instance lock. |
 | Checkout interruption | Persistent journal, deterministic stock movement keys, inventory document mutation marker, startup/read recovery. Test failures both before stock movement and after it but before ledger commit. |

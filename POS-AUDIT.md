@@ -1,4 +1,6 @@
-# POS 1.6.1 audit and verification
+# Historical POS 1.6.1 audit and verification
+
+This records the first correction pass; the clean redesign v1.6.3 includes those corrections and the later integrity/security changes. See RELEASE-VALIDATION.md for current results.
 Date: 24 December 2026. Source supplied: POS-main.zip (1.6.0).
 
 ## Findings and changes
@@ -15,7 +17,7 @@ Date: 24 December 2026. Source supplied: POS-main.zip (1.6.0).
 | All API requests shared a 100-request/15-minute cap, including routine polling and report loads. | Apply the limiter only to login. |
 | Unlinking depended entirely on UDP discovery. | Preserve authenticated peer return address and use it to notify peer when unlinking. Stop new outgoing sync rounds when Link is disabled. |
 | Destructive reset was not distinguished from refresh at API level. | Factory reset requires current admin password and explicit confirmation; no reset keyboard shortcut; block reset when linked. |
-| POS repository contained chess test/release and web deployment workflows. | Archive those workflows/configuration rather than deleting legacy sources; POS release runs Node tests and builds Windows installer. |
+| POS repository contained chess test/release and web deployment workflows. | The v1.6.3 redesign already excludes those unrelated sources; only POS workflows are retained. |
 
 ## Automated verification
 - `npm ci --legacy-peer-deps --ignore-scripts --dry-run`: lockfile consistency check passed.

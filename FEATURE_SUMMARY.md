@@ -1,4 +1,4 @@
-# POS v1.5.1 – Feature Summary
+# POS v1.6.3 – Feature Summary
 
 A complete overview of every capability in the current release.
 
@@ -11,12 +11,12 @@ A complete overview of every capability in the current release.
 | Barcode scanning | Scan product barcodes to add items to the cart instantly |
 | Product search | Search by name or barcode from the POS screen |
 | Cart management | Add, remove, and adjust quantities before checkout |
-| Multiple payment methods | Cash, card, and mixed payments |
+| Multiple payment methods | Cash and manual card recording, optional non-sensitive payment reference |
 | Change calculation | Automatic change display for cash payments |
 | Hold orders | Park an open order and resume it later |
 | Open tabs | Maintain running tabs for customers |
 | Receipt printing | Print formatted receipts with store logo and footer |
-| VAT / tax | Configurable VAT rate; toggle charge on/off per transaction |
+| VAT / tax | Configurable VAT rate and store-level charge setting |
 
 ---
 
@@ -40,17 +40,15 @@ A complete overview of every capability in the current release.
 | Feature | Description |
 |---|---|
 | Total revenue | Sum of all sales in the selected date range |
-| Total profit | Revenue minus cost of goods sold |
+| Total profit | Net sales excluding collected tax minus recorded cost; unavailable if historical cost is missing |
 | Items sold | Total units sold |
 | Transaction count | Number of completed sales |
 | Average transaction value | Mean sale value |
 | Profit margin | Overall profit percentage |
 | Top products – revenue | Bar chart of top 10 products by revenue |
 | Top products – quantity | Bar chart of top 10 products by units sold |
-| Top products – profit | Bar chart of top 10 products by profit |
 | Revenue over time | Line chart groupable by day, week, or month |
 | Category performance | Doughnut chart of revenue share by category |
-| Top products table | Ranked table with quantity, revenue, profit, and transactions |
 | Date range filter | Filter all analytics by custom start and end dates |
 | Live currency symbol | All monetary values use the symbol set in Settings |
 
@@ -61,7 +59,7 @@ A complete overview of every capability in the current release.
 | Feature | Description |
 |---|---|
 | Customer database | Store customer name, contact, and notes |
-| Order history | View all past orders for a customer |
+| Order history | View customer held orders |
 | Customer search | Find customers by name or contact |
 
 ---
@@ -83,7 +81,7 @@ A complete overview of every capability in the current release.
 |---|---|
 | Transaction history | Full list of all completed sales |
 | Filter by cashier | View transactions per staff member |
-| Filter by status | Paid / unpaid / all |
+| Filter by status | Paid / unpaid |
 | Date range filter | Narrow results to a date range |
 | Transaction detail | View itemised breakdown of any past sale |
 
@@ -111,9 +109,9 @@ A complete overview of every capability in the current release.
 | Feature | Description |
 |---|---|
 | Standalone mode | Single machine runs both server and POS |
-| Server mode | One machine hosts the database |
-| Terminal mode | Additional machines connect to the server over the network |
-| IP configuration | Set the server IP and till number per terminal |
+| Server mode | Legacy mode disabled |
+| Terminal mode | Separate devices pair using encrypted POS Link |
+| IP configuration | Set unique local till numbers; pair with a one-time code |
 
 ---
 
@@ -121,9 +119,18 @@ A complete overview of every capability in the current release.
 
 | Feature | Description |
 |---|---|
-| Cross-platform | Runs on Windows, macOS, and Linux |
+| Cross-platform | Windows installer workflow; other platforms not validated |
 | Offline-first | No internet required; all data stored locally |
-| Database backup | Back up all databases to a timestamped folder |
-| System reset / renew | Double-confirmed wipe of all records + localStorage |
-| Default admin | After reset: username `admin` / password `admin` |
+| Database backup | Administrator-only full ZIP backup and validated staged restore |
+| System reset / renew | Current administrator password, confirmation and recovery backup |
+| Default admin | After reset: username `admin` / password `admin`; mandatory replacement |
 | Auto port | Server starts on a dynamic port managed by Electron |
+
+## Reliability and security
+
+- Draft and report selection recovery across renderer refresh.
+- Shared Ledger/Insights arithmetic and robust chart reopen lifecycle.
+- Durable checkout recovery and idempotent stock mutations.
+- Session-authenticated local API, permission checks, renderer isolation and input validation.
+- Historical receipt and purchase-cost snapshots; audited full manual refund.
+- See RELEASE-VALIDATION.md for test results and limits.
