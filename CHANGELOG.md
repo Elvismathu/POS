@@ -1,3 +1,10 @@
+# v1.6.4 — POS-only source cleanup
+
+- Retain only POS Windows build, regression test and release workflows.
+- Remove obsolete documentation and installer exclusions for unrelated sources.
+- Configure dependency updates for the npm project.
+- Preserve all prior application functionality and fixes.
+
 # v1.6.3 — Redesign integrity release
 
 - Rebased both earlier persistence/reporting and integrity/security corrections on the original POS-only redesign.
@@ -28,7 +35,7 @@ All notable changes to POS are documented here.
 - Snapshot optional purchase cost, prevent repeat inventory deduction, await stock updates, and handle paid held orders.
 - Rate-limit only login; load store settings before initializing the shelf and reports.
 - Require an administrator password for factory reset, independent of refresh.
-- Correct POS test/build workflows; retain unrelated chess workflow files under legacy.
+- Correct POS test/build workflows.
 
 ## [1.5.1] – 2026-03-28
 

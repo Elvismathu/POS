@@ -1,4 +1,4 @@
-# POS v1.6.3 – Feature Summary
+# POS v1.6.4 – Feature Summary
 
 A complete overview of every capability in the current release.
 

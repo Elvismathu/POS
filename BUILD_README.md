@@ -20,7 +20,7 @@
    - Open the output folder automatically
 4. Your installer will be at:
    ```
-   dist\POS-Setup-1.6.3.exe
+   dist\POS-Setup-1.6.4.exe
    ```
 
 ---

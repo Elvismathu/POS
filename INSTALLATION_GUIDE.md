@@ -1,6 +1,6 @@
 # POS – Installation and upgrade guide (Windows)
 
-This archive contains the full v1.6.3 source. It does not contain a prebuilt installer.
+This archive contains the full v1.6.4 source. It does not contain a prebuilt installer.
 
 ## Upgrade an existing installation
 
@@ -8,6 +8,10 @@ This archive contains the full v1.6.3 source. It does not contain a prebuilt ins
 2. Close all POS processes. Build the new installer as described below, or run the updated source on a separate test machine/profile first.
 3. Do not delete the existing database directory or reset the system during an upgrade. Test the upgrade on a copy of the data before using the new version on a live till.
 4. Verify staff accounts, stock, existing sales, held orders and store settings. See [RELEASE-VALIDATION.md](RELEASE-VALIDATION.md) for the acceptance checklist.
+
+## Replacing an existing source checkout
+
+Extract this archive into a new clean folder. Copying it over an older repository does not remove files absent from the new archive. If publishing to an existing GitHub repository, review and commit the deletion of obsolete source files and workflows. The only workflow files in this release are `build.yml`, `test.yml`, and `release.yml`. Preserve the repository metadata and separate POS database backups.
 
 ## Build the Windows installer
 
@@ -22,7 +26,7 @@ npm run test:all
 npm run dist:win
 ```
 
-Find the installer in `dist\POS-Setup-1.6.3.exe`. An unsigned installer may prompt a Windows warning; verify its source before running it.
+Find the installer in `dist\POS-Setup-1.6.4.exe`. An unsigned installer may prompt a Windows warning; verify its source before running it.
 
 To start directly from the source, use `npm start` after installing dependencies. The asset build is automatic. GitHub Actions can also build the Windows installer. Additional platforms are not validated by this release.
 

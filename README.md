@@ -6,7 +6,7 @@
 
 ### Pharmacy Point of Sale
 
-[![Version](https://img.shields.io/badge/version-1.6.3-2b3cf0)](https://github.com/Elvismathu/pos/releases/latest)
+[![Version](https://img.shields.io/badge/version-1.6.4-2b3cf0)](https://github.com/Elvismathu/pos/releases/latest)
 [![Downloads](https://img.shields.io/github/downloads/Elvismathu/pos/total?color=5cb85c)](https://github.com/Elvismathu/pos/releases)
 [![Build](https://github.com/Elvismathu/pos/actions/workflows/build.yml/badge.svg)](https://github.com/Elvismathu/pos/actions/workflows/build.yml)
 [![License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
@@ -28,7 +28,7 @@ No internet required at runtime.
 
 | Platform | Installer |
 |---|---|
-| **Windows 10 / 11** | `POS-Setup-1.6.3.exe` |
+| **Windows 10 / 11** | `POS-Setup-1.6.4.exe` |
 
 > The installer may be unsigned; verify its source before running it. This source archive does not include a prebuilt installer.
 
@@ -154,7 +154,7 @@ npm ci --legacy-peer-deps
 npm start
 
 # Build installers (assets/dist is rebuilt automatically first)
-npm run dist:win       # → dist/POS-Setup-1.6.3.exe
+npm run dist:win       # → dist/POS-Setup-1.6.4.exe
 ```
 
 ```bash
@@ -168,8 +168,8 @@ npm run build:assets   # Rebuild assets/dist (CSS / JS bundles)
 ## 🚢 Releasing
 
 ```bash
-git tag v1.6.3
-git push origin v1.6.3
+git tag v1.6.4
+git push origin v1.6.4
 ```
 The **Release** workflow (`.github/workflows/release.yml`) runs all regression and integration tests, builds the Windows installer and publishes it on the **Releases** page. It can also be started by hand from the Actions tab.
 
