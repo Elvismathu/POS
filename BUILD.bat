@@ -13,7 +13,7 @@ where node >nul 2>nul
 if %errorlevel% neq 0 (
     echo  [ERROR] Node.js is not installed or not in PATH.
     echo.
-    echo  Please install Node.js 18 or later from:
+    echo  Please install Node.js 20 or later from:
     echo  https://nodejs.org/en/download
     echo.
     pause
@@ -42,7 +42,7 @@ echo  [OK] Working directory: %CD%
 echo.
 echo  [1/3] Installing dependencies (this may take a few minutes)...
 echo.
-call npm install --legacy-peer-deps
+call npm ci --legacy-peer-deps
 if %errorlevel% neq 0 (
     echo.
     echo  [ERROR] npm install failed. Check errors above.

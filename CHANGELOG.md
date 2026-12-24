@@ -1,8 +1,26 @@
+# v1.6.2 — Integrity and Security
+- Authenticated loopback API, server roles, forced default-password change, no hash disclosure, session invalidation.
+- Checkout journal and idempotent stock movements; authoritative totals/expiry/till/cashier; receipt snapshots and manual full refund.
+- Barcode integrity, strict inventory/settings validation, customer directory, payment references and literal order search.
+- Isolated Electron renderer with restricted bridge, one application instance per database.
+- Full backup and staged restore with retained previous data; reset recovery backup.
+- Fixed release tag validation and introduced real HTTP and packaged renderer regression suites; upgraded/pruned production dependencies.
+
 # Changelog
 
 All notable changes to POS are documented here.
 
 ---
+
+## [1.6.1] — 2026-12-24
+
+- Preserve active cart and reporting filters during refresh; recover a committed checkout by token without duplicate submission.
+- Align Ledger and Insights filters, totals, item and category calculations; handle no-sales and API-error states explicitly.
+- Recreate charts after each modal opening and ignore stale responses; bundle Chart.js locally.
+- Snapshot optional purchase cost, prevent repeat inventory deduction, await stock updates, and handle paid held orders.
+- Rate-limit only login; load store settings before initializing the shelf and reports.
+- Require an administrator password for factory reset, independent of refresh.
+- Correct POS test/build workflows; retain unrelated chess workflow files under legacy.
 
 ## [1.5.1] – 2026-03-28
 

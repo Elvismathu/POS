@@ -2,6 +2,7 @@
 <html lang="en">
 
 <head>
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' file: data: blob:; font-src 'self' data:; connect-src http://localhost:* http://127.0.0.1:*; frame-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none';">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>POS</title>
@@ -109,7 +110,7 @@
                 <button id="viewRefOrders" data-toggle="modal" data-target="#holdOrdersModal" type="button" class="rail-item" title="Orders on hold"><span class="rail-ico"><i class="fa fa-hand-paper-o"></i></span><span class="rail-label">On hold</span></button>
                 <button id="viewCustomerOrders" data-toggle="modal" data-target="#customerModal" type="button" onclick="$(this).getCustomerOrders()" class="rail-item" title="Customer orders"><span class="rail-ico"><i class="glyphicon glyphicon-user"></i></span><span class="rail-label">Customers</span></button>
                 <div class="rail-sep"></div>
-                <button id="view-analytics" type="button" class="rail-item" title="Analytics" data-toggle="modal" data-target="#analyticsModal"><span class="rail-ico"><i class="fa fa-bar-chart"></i></span><span class="rail-label">Insights</span></button>
+                <button id="view-analytics" type="button" class="rail-item p_three" title="Analytics" data-toggle="modal" data-target="#analyticsModal"><span class="rail-ico"><i class="fa fa-bar-chart"></i></span><span class="rail-label">Insights</span></button>
                 <button id="link-open" type="button" class="rail-item" title="Link other computers" data-toggle="modal" data-target="#linkModal"><span class="rail-ico"><svg class="mi" viewBox="0 0 24 24" aria-hidden="true">Body systems', 'contraceptive family planning pill pack birth control', '<circle class="t" cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.2"/><circle cx="12" cy="5.8" r="1.1" fill="currentColor" stroke="none"/><circle cx="16.8" cy="8.3" r="1.1" fill="currentColor" stroke="none"/><circle cx="17.9" cy="13.5" r="1.1" fill="currentColor" stroke="none"/><circle cx="14.6" cy="17.6" r="1.1" fill="currentColor" stroke="none"/><circle cx="9.4" cy="17.6" r="1.1" fill="currentColor" stroke="none"/><circle cx="6.1" cy="13.5" r="1.1" fill="currentColor" stroke="none"/><circle cx="7.2" cy="8.3" r="1.1" fill="currentColor" stroke="none"/></svg><i id="link-dot" class="link-dot"></i></span><span class="rail-label">Link</span></button>
             </nav>
             <div class="rail-foot">
@@ -188,6 +189,7 @@
                             </div>
                         </div>
                     </div>
+                    <p id="ledger-status" role="status" class="text-muted"></p>
                     <div class="row">
                         <div class="col-md-4 bg-white" id="productSales">
                             <div class="card-box">
@@ -282,7 +284,7 @@
                             <div class="slip-sum">
                                 <div class="sum-row"><span>Items</span><b id="total">0</b></div>
                                 <div class="sum-row"><span>Subtotal</span><b id="price">0.0</b></div>
-                                <div class="sum-row sum-disc"><label for="inputDiscount">Discount</label><input class="form-control" type="number" id="inputDiscount" minimum="0" placeholder="0" oninput="$(this).calculateCart();"></div>
+                                <div class="sum-row sum-disc"><label for="inputDiscount">Discount</label><input class="form-control" type="number" id="inputDiscount" min="0" step="0.01" placeholder="0" oninput="$(this).calculateCart();"></div>
                                 <div class="sum-row sum-tax"><span>Tax <span id="taxInfo"></span>%</span><i>included in total</i></div>
                                 <div class="sum-total"><span>To pay</span><h3 id="gross_price">0.00</h3></div>
                             </div>
@@ -375,10 +377,10 @@
                         <div class="row">
                             <div class="col-md-4">
                                 <div class="list-group">
-                                    <a href="javascript:void(0)" data-payment-method="Cash" data-payment-type="1" class="list-group-item active">
+                                    <a href="javascript:void(0)" data-payment-method="Cash" data-payment-type="1" id="cash" class="list-group-item active">
                                         Cash
                                     </a>
-                                    <a href="javascript:void(0)" data-payment-method="Card" data-payment-type="3" class="list-group-item">Card</a>
+                                    <a href="javascript:void(0)" data-payment-method="Card" data-payment-type="3" id="card" class="list-group-item">Card</a>
                                 </div>
                             </div>
                             <div class="col-md-8">
@@ -454,7 +456,7 @@
                                 <br>
                                 <div class="input-group" id="cardInfo">
                                     <span class="input-group-addon" id="basic-addon3">Card Info </span>
-                                    <input type="text" class="form-control" id="paymentInfo" aria-describedby="basic-addon3">
+                                    <input type="text" class="form-control" id="paymentInfo" maxlength="100" autocomplete="off" aria-describedby="basic-addon3">
                                 </div>
                             </div>
                         </div>
@@ -515,7 +517,7 @@
                     </div>
                     <div class="modal-body">
                         <form id="saveProduct" encType="multipart/form-data">
-                            <input type="hidden" name="id" id="product_id">
+                            <input type="hidden" name="originalQuantity" id="originalQuantity"><input type="hidden" name="id" id="product_id">
                             <input type="hidden" name="img" id="img">
                             <input type="hidden" name="remove" id="remove_img">
                             <div class="form-group">
@@ -533,6 +535,8 @@
                             <div class="form-group">
                                 <label for="product_price">Price</label>
                                 <input type="text" required="required" name="price" placeholder="Price" class="form-control number-input" id="product_price">
+                                <label for="product_cost">Purchase cost per unit (optional)</label>
+                                <input type="number" name="cost" id="product_cost" min="0" step="0.01" class="form-control" placeholder="Unknown">
                             </div>
                             <div class="form-group">
                                 <label for="expirationDate">Expiry Date</label>
@@ -679,6 +683,7 @@
                     </div>
                     <div class="modal-body">
                         <form id="saveUser" data-parsley-validate>
+                            <div class="form-group" id="current-password-group" style="display:none"><label>Current password (your own account)</label><input type="password" name="current" class="form-control" autocomplete="current-password"></div>
                             <input type="hidden" name="id" id="user_id">
                             <div class="form-group">
                                 <label for="userName">Name*</label>
@@ -690,7 +695,7 @@
                             </div>
                             <div class="form-group">
                                 <label for="userName">Password</label>
-                                <input type="password" name="password" parsley-trigger="change" placeholder="Password" class="form-control" id="password">
+                                <input type="password" name="password" parsley-trigger="change" placeholder="New password (optional for edits)" class="form-control" id="password">
                             </div>
                             <div class="form-group">
                                 <label for="userName">Repeat Password</label>
@@ -752,6 +757,7 @@
                         <h4 class="modal-title" id="myLargeModalLabel">Customer Orders</h4>
                     </div>
                     <div class="modal-body">
+                        <button type="button" class="btn btn-default" id="customer-directory-open" data-toggle="modal" data-target="#customerDirectory">Manage customers</button>
                         <input type="text" id="holdCustomerOrderInput" placeholder="Search order by customer name" class="holdCustomerOrderInput form-control">
                         <div class="customerOrderKeyboard"></div>
                         <br>
@@ -790,8 +796,8 @@
                                     <label for="app">Application</label>
                                     <select name="app" id="app" class="form-control">
                                         <option value="Standalone Point of Sale">Standalone Point of Sale</option>
-                                        <option value="Network Point of Sale Terminal">Network Point of Sale Terminal</option>
-                                        <option value="Network Point of Sale Server">Network Point of Sale Server</option>
+                                        
+                                        
                                     </select>
                                 </div>
                                 <form id="net_settings_form">
@@ -847,7 +853,7 @@
                                     <div class="col-md-6">
                                         <div class="form-group">
                                             <label for="userName">Currency Symbol</label>
-                                            <input type="text" required="required" name="symbol" class="form-control" id="symbol" minlength="1" maxlength="3" placeholder="USD">
+                                            <label for="local-till">Local till number</label><input type="number" class="form-control" id="local-till" name="till" min="1" max="9999" value="1"><br><input type="text" required="required" name="symbol" class="form-control" id="symbol" minlength="1" maxlength="3" placeholder="USD">
                                         </div>
                                         <div class="form-group">
                                             <label for="userName">Vat Percentage</label>
@@ -893,6 +899,8 @@
                                         </div>
                                         <div class="panel-body">
                                             <p class="text-muted">This will permanently delete <strong>all records</strong> — inventory, transactions, customers, categories, and settings. The system will be restored to a fresh state with only the default admin account.</p>
+                                            <label for="reset-admin-password">Administrator password</label>
+                                            <input type="password" id="reset-admin-password" class="form-control" autocomplete="off" placeholder="Required only for factory reset">
                                             <button id="reset-system-btn" type="button" class="btn btn-danger btn-block waves-effect waves-light">
                                                 <i class="fa fa-refresh"></i> Reset &amp; Renew System
                                             </button>
@@ -919,68 +927,56 @@
             </div>
         </div>
     </div>
+    <div class="modal fade" id="customerDirectory" tabindex="-1"><div class="modal-dialog"><div class="modal-content"><div class="modal-header"><button type="button" class="close" data-dismiss="modal">&times;</button><h4>Customer directory</h4></div><div class="modal-body"><form id="customer-directory-edit" style="display:none"><input type="hidden" name="id"><label>Name</label><input class="form-control" name="name" required><label>Phone</label><input class="form-control" name="phone"><label>Email</label><input class="form-control" name="email"><label>Address</label><input class="form-control" name="address"><button type="submit" class="btn btn-success">Save customer</button></form><div id="customer-directory-list"></div></div></div></div></div>
     <script src="assets/js/theme-toggle.js"></script>
     <script src="assets/js/palette-switcher.js"></script>
     <script src="assets/js/med-icons.js"></script>
     <script src="assets/js/drawers.js"></script>
     <script src="assets/dist/js/bundle.min.js"></script>
     <script src="assets/js/link-panel.js"></script>
-    <script src="node_modules/chart.js/dist/chart.umd.min.js"></script>
+
     <script src="assets/js/analytics.js"></script>
     <script>
     $(document).ready(function () {
 
-        // ── Analytics Modal: inject HTML synchronously so it exists before any click ──
-        (function () {
-            var xhr = new XMLHttpRequest();
-            xhr.open('GET', 'analytics-modal.html', false); // false = synchronous
-            xhr.send();
-            if (xhr.status === 200) {
-                document.body.insertAdjacentHTML('beforeend', xhr.responseText);
-            }
-        })();
-
-        // Init analytics when modal fully shown (charts need visible canvas)
+        // Read local packaged HTML directly (file:// XHR may return status 0).
+        document.body.insertAdjacentHTML('beforeend', window.POSBridge.analyticsHTML());
         $(document).on('shown.bs.modal', '#analyticsModal', function () {
-            if (typeof Analytics !== 'undefined') {
-                Analytics.init();
-            }
+            window.POSReports.setSection('insights');
+            Analytics.init();
         });
-
-        // Destroy charts when modal closes to free memory
-        $(document).on('hidden.bs.modal', '#analyticsModal', function () {
-            if (typeof Analytics !== 'undefined' && Analytics.charts) {
-                Object.values(Analytics.charts).forEach(function(chart) {
-                    if (chart) chart.destroy();
-                });
-                Analytics.charts = {};
-            }
+        $(document).on('hide.bs.modal', '#analyticsModal', function () {
+            Analytics.close();
+            window.POSReports.setSection($('#transactions_view').is(':visible') ? 'ledger' : 'pos');
         });
 
         // ── System Reset ──────────────────────────────────────────────────────
         $(document).on('click', '#reset-system-btn', function () {
+            var password = $('#reset-admin-password').val();
+            if (!password) { alert('Enter the administrator password to reset.'); return; }
             if (!confirm('⚠️  WARNING\n\nThis will permanently erase ALL records:\n• Inventory\n• Transactions\n• Customers\n• Categories\n• Settings\n\nThe system will restart with only the default admin account (admin / admin).\n\nAre you absolutely sure?')) return;
             if (!confirm('Final confirmation: Reset and renew the entire system?')) return;
 
             var $btn = $(this);
             $btn.prop('disabled', true).html('<i class="fa fa-spinner fa-spin"></i> Resetting...');
 
-            var resetPort = (typeof process !== 'undefined' && process.env && process.env.PORT) ? process.env.PORT : 4000;
+            var resetPort = window.POSBridge.environment().port;
             $.ajax({
                 url: 'http://localhost:' + resetPort + '/system/reset',
                 method: 'POST',
                 contentType: 'application/json',
-                data: JSON.stringify({ confirmation: 'RESET_SYSTEM_CONFIRMED' }),
+                data: JSON.stringify({ confirmation: 'RESET_SYSTEM_CONFIRMED', password: password }),
                 success: function () {
                     // Clear all local/session storage to fully renew the client side
-                    localStorage.clear();
-                    sessionStorage.clear();
+                    try{localStorage.clear();sessionStorage.clear()}catch{}
+                    window.POSBridge.storage.clearWorkspace();
                     alert('✅  System has been reset successfully.\n\nDefault credentials:\n  Username: admin\n  Password: admin\n\nThe page will now reload.');
                     location.reload();
                 },
                 error: function (xhr) {
                     var msg = (xhr.responseJSON && xhr.responseJSON.error) ? xhr.responseJSON.error : 'Unknown error';
                     alert('❌  Reset failed: ' + msg);
+                    $('#reset-admin-password').val('');
                     $btn.prop('disabled', false).html('<i class="fa fa-refresh"></i> Reset &amp; Renew System');
                 }
             });

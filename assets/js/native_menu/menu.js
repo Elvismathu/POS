@@ -53,11 +53,11 @@ const template = [
       },
       { 
         label: "Backup",
-        click: ()=>saveBackupDialog(dbFolderPath,uploadsFolderPath)
+        click: ()=>handleClick("backup")
 
       },
       { label: "Restore",
-      click: ()=>restoreBackupDialog(dbFolderPath,uploadsFolderPath)
+      click: ()=>handleClick("restore")
        },
       {
         label: "Logout",
@@ -131,10 +131,6 @@ const template = [
       {
         label: "Documentation",
         click: () => getDocs(),
-      },
-      {
-        label: "Send feedback",
-        // click: () => sendFeedBack(),
       },
       { type: "separator" },
       {

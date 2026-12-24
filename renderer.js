@@ -1,5 +1,3 @@
-window.$ = window.jQuery = window.require('jquery');
-require('./assets/js/pos.js');
-require('./assets/js/product-filter.js');
-require('./assets/js/checkout.js');
-require('print-js');
+// All application code runs in the browser with no Node integration.
+// This file is concatenated after vendor libraries by build-assets.js.
+window.POSBridge = window.POSBridge;

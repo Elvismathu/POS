@@ -132,27 +132,27 @@ test('handles when the inputs for currentStock and minimumStock  strings', () =>
 describe('checkFileExists', () => {
   // Mocking fs.accessSync to control its behavior during tests
  
-  fs.accessSync = jest.fn();
+  fs.statSync = jest.fn();
 
   afterEach(() => {
     // Clear the mock implementation and mock calls after each test
-    fs.accessSync.mockReset();
+    fs.statSync.mockReset();
   });
 
   it('should return true if the file exists', () => {
     // Set up the mock to simulate a successful file access
-    fs.accessSync.mockImplementation(() => {});
+    fs.statSync.mockReturnValue({isFile:()=>true});
 
     const imageUrl = 'path/to/existing/image.jpg';
     const result = checkFileExists(imageUrl);
 
     expect(result).toBe(true);
-    expect(fs.accessSync).toHaveBeenCalledWith(imageUrl, fs.constants.F_OK);
+    expect(fs.statSync).toHaveBeenCalledWith(imageUrl);
   });
 
   it('should return false if the file does not exist', () => {
     // Set up the mock to simulate a failed file access
-    fs.accessSync.mockImplementation(() => {
+    fs.statSync.mockImplementation(() => {
       throw new Error('File not found');
     });
 
@@ -160,7 +160,7 @@ describe('checkFileExists', () => {
     const result = checkFileExists(imageUrl);
 
     expect(result).toBe(false);
-    expect(fs.accessSync).toHaveBeenCalledWith(imageUrl, fs.constants.F_OK);
+    expect(fs.statSync).toHaveBeenCalledWith(imageUrl);
   });
 });
 
@@ -178,7 +178,7 @@ describe('getFileHash', () => {
     const digestMock = jest.fn(() => hashValue);
     const updateMock = jest.fn().mockReturnValue({ digest: digestMock });
     const createHashMock = jest.fn().mockReturnValue({ update: updateMock });
-    crypto.createHash.mockReturnValue(createHashMock);
+    crypto.createHash.mockImplementation(createHashMock);
   });
 
   afterEach(() => {

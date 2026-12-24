@@ -28,11 +28,11 @@ $(document).ready(function () {
   });
 
   function searchOpenOrders() {
-    var matcher = new RegExp($("#holdOrderInput").val(), "gi");
+    var matcher = String($("#holdOrderInput").val()||"").toLowerCase();
     $(".order")
       .show()
       .not(function () {
-        return matcher.test($(this).find(".ref_number").text());
+        return $(this).find(".ref_number").text().toLowerCase().includes(matcher);
       })
       .hide();
   }
@@ -48,11 +48,11 @@ $(document).ready(function () {
   });
 
   function searchCustomerOrders() {
-    var matcher = new RegExp($("#holdCustomerOrderInput").val(), "gi");
+    var matcher = String($("#holdCustomerOrderInput").val()||"").toLowerCase();
     $(".customer-order")
       .show()
       .not(function () {
-        return matcher.test($(this).find(".customer_name").text());
+        return $(this).find(".customer_name").text().toLowerCase().includes(matcher);
       })
       .hide();
   }

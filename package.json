@@ -1,7 +1,7 @@
 {
   "name": "pos",
   "productName": "POS",
-  "version": "1.6.0",
+  "version": "1.6.2",
   "description": "Easy Point of Sale for Pharmacies",
   "author": {
     "name": "Elvis Mathu",
@@ -13,43 +13,26 @@
   "private": true,
   "main": "start.js",
   "dependencies": {
-    "@electron/asar": "^3.2.7",
-    "@electron/remote": "^2.0.9",
     "@seald-io/nedb": "^4.0.3",
-    "archiver": "^7.0.1",
-    "async": "^3.2.4",
     "bcryptjs": "^2.4.3",
     "body-parser": "^1.20.4",
     "dompurify": "^3.2.4",
-    "electron-context-menu": "^3.6.1",
     "electron-squirrel-startup": "^1.0.0",
     "electron-store": "^8.1.0",
-    "electron-updater": "^6.3.0",
     "express": "^4.22.1",
-    "express-fileupload": "^1.4.0",
-    "express-rate": "^0.0.1",
     "express-rate-limit": "^6.7.0",
     "html2canvas": "^1.4.1",
-    "http": "0.0.0",
-    "https": "^1.0.0",
-    "is-port-reachable": "^4.0.0",
     "jquery": "^3.6.3",
     "jsbarcode": "^3.11.5",
-    "jspdf": "^4.2.0",
     "lodash": "^4.17.21",
-    "macaddress": "^0.5.3",
     "moment": "^2.29.4",
     "multer": "^2.0.2",
     "notiflix": "^3.2.5",
     "print-js": "^1.6.0",
-    "sanitize": "^2.1.2",
-    "sanitize-filename": "^1.6.3",
-    "socket.io": "^4.8.0",
     "unzipper": "^0.12.3",
-    "up": "^1.0.2",
     "validator": "^13.15.23",
-    "xmlhttprequest": "^1.8.0",
-    "chart.js": "^4.4.2"
+    "chart.js": "^4.4.2",
+    "yazl": "^3.3.1"
   },
   "scripts": {
     "start": "electron .",
@@ -67,7 +50,11 @@
     "prebuild:win": "npm run build:assets",
     "test:link": "node tests/sync.integration.js",
     "dist:win": "electron-builder --win --x64 --publish never",
-    "predist:win": "npm run build:assets"
+    "predist:win": "npm run build:assets",
+    "test:report": "node --test tests/report-regression.cjs tests/analytics-lifecycle.cjs",
+    "test:all": "npm test -- --runInBand && npm run test:report && npm run test:integrity && npm run test:ui && npm run test:link",
+    "test:integrity": "node --test tests/integrity.cjs",
+    "test:ui": "npm run build:assets && node tests/ui-regression.cjs"
   },
   "browserslist": {
     "production": [
@@ -113,7 +100,8 @@
     "ts-node": "^10.9.2",
     "electron-builder": "^24.13.3",
     "clean-css": "^5.3.3",
-    "uglify-js": "^3.19.3"
+    "uglify-js": "^3.19.3",
+    "jsdom": "^26.1.0"
   },
   "homepage": "https://github.com/Elvismathu/pos",
   "repository": {
@@ -122,5 +110,8 @@
   },
   "bugs": {
     "url": "https://github.com/Elvismathu/pos/issues"
+  },
+  "overrides": {
+    "qs": "6.17.2"
   }
 }

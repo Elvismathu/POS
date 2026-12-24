@@ -15,7 +15,7 @@
       { id: 'night-shift', name: 'Night Shift', description: 'Dark and easy on the eyes for late hours.' },
     ],
     current() {
-      const id = localStorage.getItem(KEY);
+      const id=window.POSBridge.storage.get('palette','foil-cobalt');
       return this.palettes.some((p) => p.id === id) ? id : 'foil-cobalt';
     },
     apply(id) {
@@ -52,7 +52,7 @@
         const card = e.target.closest ? e.target.closest('.pal-card') : null;
         if (!card) return;
         const id = card.getAttribute('data-palette');
-        localStorage.setItem(KEY, id);
+        window.POSBridge.storage.set('palette',id);
         self.apply(id);
         document.getElementById('palette-grid').innerHTML = self.cards();
       });

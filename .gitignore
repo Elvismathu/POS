@@ -7,3 +7,12 @@ build/
 dist/
 *.apk
 *.exe
+
+node_modules/
+coverage/
+out/
+!build/icon.png
+
+!build/
+build/*
+!build/icon.png

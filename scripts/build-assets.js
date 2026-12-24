@@ -18,7 +18,16 @@ const css = [
   'assets/css/dispensary.css',
 ];
 const js = [
-  'renderer.js',
+  'node_modules/jquery/dist/jquery.min.js',
+  'node_modules/moment/min/moment.min.js',
+  'node_modules/lodash/lodash.min.js',
+  'node_modules/validator/validator.min.js',
+  'node_modules/notiflix/build/notiflix-aio.js',
+  'node_modules/dompurify/dist/purify.min.js',
+  'node_modules/jsbarcode/dist/JsBarcode.all.min.js',
+  'node_modules/html2canvas/dist/html2canvas.min.js',
+  'node_modules/print-js/dist/print.js',
+  'node_modules/chart.js/dist/chart.umd.js',
   'assets/plugins/bootstrap/bootstrap.min.js',
   'assets/plugins/chosen/chosen.jquery.min.js',
   'assets/plugins/jquery-ui/jquery.form.min.js',
@@ -47,15 +56,13 @@ try {
 }
 fs.writeFileSync(path.join(cssOut, 'bundle.min.css'), cssText);
 
-// JS: concatenate (and minify when uglify-js is available)
-let jsText = js.map((f) => fs.readFileSync(path.join(root, f), 'utf8')).join(';\n');
-try {
-  const U = require('uglify-js');
-  const r = U.minify(jsText, { compress: { dead_code: true }, mangle: true });
-  if (r.error) throw r.error;
-  jsText = r.code;
-} catch (e) {
-  console.warn('JS not minified (' + e.message + ').');
+// Keep vendor UMD browser globals and wrap the old CommonJS modules locally.
+let jsText=js.map(f=>fs.readFileSync(path.join(root,f),'utf8')).join(';\n');
+for(const [file,global] of [['shared/sales-report.js','POSSalesReport'],['shared/workspace-state.js','POSWorkspace']]){
+  jsText+=';\n(function(){var module={exports:{}};'+fs.readFileSync(path.join(root,file),'utf8')+'\nwindow.'+global+'=module.exports;})();\n';
 }
-fs.writeFileSync(path.join(jsOut, 'bundle.min.js'), jsText);
-console.log('assets built: ' + (cssText.length / 1024).toFixed(0) + ' KB css, ' + (jsText.length / 1024).toFixed(0) + ' KB js');
+for(const file of ['assets/js/renderer-utils.js','assets/js/pos.js','assets/js/product-filter.js','assets/js/checkout.js']){
+  jsText+=';\n(function(){'+fs.readFileSync(path.join(root,file),'utf8')+'\n})();\n';
+}
+fs.writeFileSync(path.join(jsOut,'bundle.min.js'),jsText);
+console.log('assets built: '+(cssText.length/1024).toFixed(0)+' KB css, '+(jsText.length/1024).toFixed(0)+' KB js');

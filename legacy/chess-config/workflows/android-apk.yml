@@ -1,0 +1,59 @@
+name: Build Android APK
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - name: Checkout project
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements.txt
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: "3.29.2"
+          channel: stable
+          cache: true
+
+      - name: Install client dependencies
+        run: python -m pip install -r requirements.txt
+
+      - name: Verify custom application icon
+        run: python tools/check_branding.py
+
+      - name: Build Android APK
+        run: flet build apk --project pychess_studio --build-version 5.1.4 --build-number ${{ github.run_number }} --no-rich-output
+
+      - name: Verify APK exists
+        shell: bash
+        run: |
+          test -d build/apk
+          find build/apk -type f -name '*.apk' -print -quit | grep -q .
+          find build/apk -type f -name '*.apk' -ls
+
+      - name: Upload Android APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: PyChess-Studio-Android
+          path: build/apk/**/*.apk
+          if-no-files-found: error
+          retention-days: 14

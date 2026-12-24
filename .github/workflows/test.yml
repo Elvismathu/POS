@@ -1,13 +1,16 @@
-name: Chess regression tests
-on: [push, pull_request, workflow_dispatch]
+name: POS regression tests
+on: [push,pull_request,workflow_dispatch]
+permissions:
+  contents: read
 jobs:
   tests:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-node@v4
         with:
-          python-version: "3.12"
-      - run: python -m pip install -r requirements-dev.txt
-      - run: python -m pip check
-      - run: python -m pytest -q
+          node-version: '20.x'
+          cache: npm
+      - run: npm ci --legacy-peer-deps --ignore-scripts
+      - run: npm run test:all
+      - run: npm run build:assets

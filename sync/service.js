@@ -32,11 +32,12 @@ const unb64 = (s) => Buffer.from(s, 'base64');
 const sameShare = (a, b) => COLLS.every((c) => !!a[c] === !!b[c]);
 const meet = (a, b) => { const o = {}; COLLS.forEach((c) => { o[c] = !!a[c] && !!b[c]; }); return o; };
 const uploads = () => path.join(process.env.APPDATA, process.env.APPNAME, 'uploads');
+const observedAddress = (ip,port) => /^\d+\.\d+\.\d+\.\d+$/.test(ip) && Number.isInteger(Number(port)) && Number(port)>0 && Number(port)<=65535 ? ip+':'+Number(port) : null;
 const safeName = (n) => typeof n === 'string' && /^[\w.\-]{1,120}$/.test(n) && !n.startsWith('.');
 
 function addresses() {
   const out = [];
-  const ifs = os.networkInterfaces();
+  let ifs; try { ifs = os.networkInterfaces(); } catch (_) { return out; }
   for (const name of Object.keys(ifs)) for (const i of ifs[name] || []) {
     if (i.family === 'IPv4' && !i.internal) out.push({ ip: i.address, mask: i.netmask, iface: name, linkLocal: i.address.startsWith('169.254.') });
   }
@@ -87,7 +88,7 @@ async function handle(req, res) {
       if (!msg.deviceId || msg.deviceId === S.deviceId) return reply({ e: 'self' });
       const nk = cry.newKey();
       S.peers = S.peers.filter((p) => p.id !== msg.deviceId);
-      S.peers.push({ id: msg.deviceId, name: String(msg.name || 'Partner').slice(0, 40), key: b64(nk), linkId: cry.linkId(nk), address: null,
+      S.peers.push({ id: msg.deviceId, name: String(msg.name || 'Partner').slice(0, 40), key: b64(nk), linkId: cry.linkId(nk), address: null, returnAddress: observedAddress(ip,msg.listenPort),
         share: invite.share, effective: null, cursors: { pull: 0, push: 0 }, addedAt: now, lastSeen: now, lastSync: 0, lastError: null });
       S.invites = S.invites.filter((i) => i.linkId !== invite.linkId);
       save(); log('Linked with ' + msg.name);
@@ -95,6 +96,8 @@ async function handle(req, res) {
     }
     if (!peer) return reply({ e: 'not paired' });
     peer.lastSeen = now; peer.lastSeenIp = ip;
+    const reverse=observedAddress(ip,msg.listenPort);
+    if (reverse && peer.returnAddress!==reverse) { peer.returnAddress=reverse; save(); }
     if (op === 'exchange') {
       const eff = meet(peer.share, msg.share || {});
       let want = [];
@@ -177,7 +180,7 @@ async function fetchFiles(peer, names) {
 }
 
 async function syncPeer(peer) {
-  if (!peer.address || peer.paused || rt.busy.has(peer.id)) return;
+  if (!S.enabled || !peer.address || peer.paused || rt.busy.has(peer.id)) return;
   const f = rt.fails.get('peer:' + peer.id);
   if (f && Date.now() < f.until) return;
   rt.busy.add(peer.id);
@@ -188,7 +191,9 @@ async function syncPeer(peer) {
     for (let i = 0; i < 400; i++) {
       const used = peer.effective || peer.share;
       const out = await replica.exportSince(push, LIMIT, meet(peer.share, used), peer.id);
-      const r = await call(peer, 'exchange', { pull, push: { records: out.records }, share: peer.share, limit: LIMIT }, 30000);
+      if (!S.enabled || peer.paused) return;
+      const r = await call(peer, 'exchange', { pull, push: { records: out.records }, share: peer.share, limit: LIMIT, listenPort:rt.port }, 30000);
+      if (!S.enabled || peer.paused) return;
       if (r.e) throw new Error('Partner replied: ' + r.e);
       const changed = !sameShare(r.share, meet(peer.share, used));
       peer.effective = r.share;
@@ -286,6 +291,7 @@ async function start() {
   const c = context.get(); S = c.data; save = c.save;
   const { stores } = require('../api/db')._internal();
   await replica.attach(stores, S.deviceId);
+  await require('../api/transactions').recover();
   replica.onChange(kick);
   rt.started = true;
   rt.timer = setInterval(() => { if (S.enabled) syncAll().catch(() => {}); }, INTERVAL);
@@ -329,7 +335,7 @@ async function join(address, code, share) {
   parseAddress(address);
   const key = cry.keyFromCode(code);
   const lid = cry.linkId(key);
-  const r = await post(address, 'hello', key, lid, { deviceId: S.deviceId, name: S.deviceName }, 15000);
+  const r = await post(address, 'hello', key, lid, { deviceId: S.deviceId, name: S.deviceName, listenPort:rt.port }, 15000);
   if (r.e === 'self') throw new Error('That is this computer.');
   if (!r.newKey) throw new Error('The other computer did not accept the code.');
   const nk = unb64(r.newKey);
@@ -351,7 +357,7 @@ function updatePeer(id, patch) {
 }
 async function removePeer(id) {
   const p = S.peers.find((x) => x.id === id);
-  if (p && p.address) { try { await call(p, 'bye', {}, 4000); } catch (_) {} }
+  if (p && (p.address || p.returnAddress)) { try { await call({...p,address:p.address || p.returnAddress}, 'bye', {}, 4000); } catch (_) {} }
   S.peers = S.peers.filter((x) => x.id !== id); save();
   return status();
 }

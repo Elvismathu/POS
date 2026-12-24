@@ -6,7 +6,7 @@
 (function () {
   'use strict';
   // Remove any old dark-theme preference from storage
-  localStorage.removeItem('pos-theme');
+  try{localStorage.removeItem('pos-theme')}catch{}
   // Always enforce light attribute
   document.documentElement.setAttribute('data-theme', 'light');
 })();

@@ -1,4 +1,4 @@
-const utils = require("./utils");
+const utils = window.POSUtils;
 
 /** CheckOut Functions **/
 $(document).ready(function () {
@@ -10,7 +10,7 @@ $(document).ready(function () {
   $.fn.keypadBtnPressed = function (value, isDueInput) {
     let paymentAmount = $("#payment").val();
     if (isDueInput) {
-      $("#refNumber").val($("#refNumber").val() + "" + value);
+      $("#refNumber").val($("#refNumber").val() + "" + value).trigger("input");
     } else {
       paymentAmount = paymentAmount + "" + value;
       $("#paymentText").val(utils.moneyFormat(paymentAmount));
@@ -24,6 +24,7 @@ $(document).ready(function () {
    */
   $.fn.digits = function () {
     let paymentAmount = $("#payment").val();
+    if(paymentAmount.includes("."))return;
     $("#paymentText").val(utils.moneyFormat(paymentAmount));
     $("#payment").val(paymentAmount + ".");
     $(this).calculateChange();
@@ -33,10 +34,11 @@ $(document).ready(function () {
    * Calculate and display the balance due.
    */
   $.fn.calculateChange = function () {
-    var payablePrice = $("#payablePrice").val().replace(",", "");
-    var payment = $("#payment").val().replace(",", "");
+    var payablePrice = $("#payablePrice").val().replace(/,/g, "");
+    var payment = $("#payment").val().replace(/,/g, "");
     var change = payablePrice - payment;
-    if (change <= 0) {
+    const card=Number($(".list-group-item.active").data("payment-type"))===3;
+    if (Number.isFinite(change) && (card ? change===0 : change<=0)) {
       $("#change").text(utils.moneyFormat(Math.abs(change.toFixed(2))));
       $("#confirmPayment").show();
     } else {
@@ -53,7 +55,7 @@ $(document).ready(function () {
     case "del" : { 
       if(isdue)
       {
-        $('#refNumber').val((i, val) => val.slice(0, -1));
+        $('#refNumber').val((i, val) => val.slice(0, -1)).trigger('input');
       }
       else
       {
@@ -67,7 +69,7 @@ $(document).ready(function () {
     case "ac":{
       if(isdue)
       {
-          $('#refNumber').val('');
+          $('#refNumber').val('').trigger('input');
       }
       else
       {
@@ -86,17 +88,13 @@ $(document).ready(function () {
 });
 
   /** Switch Views for Payment Options **/
-  var $list = $(".list-group-item").on("click", function () {
-    $list.removeClass("active");
-    $(this).addClass("active");
-    if (this.id == "check") {
-      $("#cardInfo").show();
-      $("#cardInfo .input-group-addon").text("Check Info");
-    } else if (this.id == "card") {
-      $("#cardInfo").show();
-      $("#cardInfo .input-group-addon").text("Card Info");
-    } else if (this.id == "cash") {
-      $("#cardInfo").hide();
-    }
+  var $list = $(".list-group-item[data-payment-type]").on("click", function () {
+    $list.removeClass("active");$(this).addClass("active");
+    const card=Number($(this).data("payment-type"))===3;
+    $("#cardInfo").toggle(card);
+    $("#cardInfo .input-group-addon").text("Payment reference (optional)");
+    if(card){$("#payment").val($("#payablePrice").val().replace(/,/g,""));$("#paymentText").val($("#payablePrice").val())}
+    else $("#paymentInfo").val("");
+    $(this).calculateChange();
   });
 });

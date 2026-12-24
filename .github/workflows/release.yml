@@ -9,7 +9,7 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: 'Tag to release, e.g. v1.6.0 (created if it does not exist)'
+        description: 'Existing release tag, e.g. v1.6.2'
         required: true
 
 permissions:
@@ -17,15 +17,21 @@ permissions:
 
 jobs:
   test:
-    name: Test POS Link
+    name: POS regression tests
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.inputs.tag || github.ref_name }}
       - uses: actions/setup-node@v4
         with:
           node-version: '20.x'
-      - run: npm install --legacy-peer-deps --ignore-scripts
-      - run: npm run test:link
+      - run: npm ci --legacy-peer-deps --ignore-scripts
+      - name: Verify release tag matches package version
+        run: node -e "if ('v'+require('./package.json').version !== process.env.RELEASE_TAG) process.exit(1)"
+        env:
+          RELEASE_TAG: ${{ github.event.inputs.tag || github.ref_name }}
+      - run: npm run test:all
 
   release:
     name: Build installer and publish
@@ -33,10 +39,12 @@ jobs:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.inputs.tag || github.ref_name }}
       - uses: actions/setup-node@v4
         with:
           node-version: '20.x'
-      - run: npm install --legacy-peer-deps
+      - run: npm ci --legacy-peer-deps
       - name: Build Windows installer
         run: npm run dist:win
         env:

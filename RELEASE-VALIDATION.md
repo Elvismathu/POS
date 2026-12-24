@@ -1,0 +1,54 @@
+# POS v1.6.2 release-candidate validation
+
+**24 December 2026 — source release.** This is the corrected version following the v1.6.1 deep audit; the previous archive remains unchanged.
+
+## Results
+
+| Automated group | Passed | Failed |
+|---|---:|---:|
+| Utility tests | 18 | 0 |
+| Report/workspace/chart regression tests | 4 | 0 |
+| Real authenticated Express + NeDB integrity tests (including suite parent) | 13 | 0 |
+| Packaged browser renderer smoke checks (simulated DOM and isolated HTTP server) | 10 | 0 |
+| POS Link integration checks (two actual servers, real sockets) | 14 | 0 |
+| Total | 59 | 0 |
+
+The groups above were run against the corrected source. The final Link fixture was updated to explicitly use the configured second till number, after backend validation correctly refused the incorrect till. Fault-injection tests intentionally produce an error log when storage is interrupted; these tests passed when the recovery journal restored consistent stock and sales. This suite contains numerous assertions and covers the prior audit's reported failure categories; it is not a claim of 100% coverage or a rerun of the previous exact 96 individual checks.
+
+- Production registry scan: `npm audit --omit=dev` returned 0 known vulnerabilities (0 critical/high/moderate/low) against the updated production lockfile. This is a time-sensitive advisory result, not a security guarantee; development dependencies are not included.
+- Asset build completed; generated browser bundle parses and runs with no observed renderer execution errors in the smoke test.
+- Lockfile resolution: `npm ci --legacy-peer-deps --ignore-scripts --dry-run` passed.
+- Actual Electron native/headless startup could not be validated: the execution environment blocks Chromium's process-singleton socket and D-Bus. No Windows installer was built or run in this environment. No printer, barcode-scanner hardware, physical cash/card terminal, or live pharmacy database was tested. Use the acceptance test below before live operation.
+
+## Correction matrix
+
+| Audit area | Correction |
+|---|---|
+| Authentication and data exposure | Business API loopback-only, session token, roles, no password hash returned, default password replacement, logout/role changes enforced. |
+| Multiple application processes | OS-level Electron single-instance lock. |
+| Checkout interruption | Persistent journal, deterministic stock movement keys, inventory document mutation marker, startup/read recovery. Test failures both before stock movement and after it but before ledger commit. |
+| Authoritative money | Validate catalogue price, integer quantity, discount, current tax configuration, tender, change, authenticated cashier, local till and server timestamp. |
+| Product safety | Strict expiry parse and server rejection of invalid/expired medicines. Legacy bad data preserved and blocked until corrected. |
+| Barcode | String storage, digit validation, duplicate and ambiguous lookup rejection; previously lost leading zeros are not invented. |
+| Product/settings/image validation | Nonnegative values, valid categories, out-of-range VAT rejection, image MIME plus format signature/structure validation, stale quantity conflict. |
+| Staff/customer | Explicit permission updates, current password for own-account password/username changes; matching confirmation, last administrator protection, customer stable ID reads/edits/deletes and directory. |
+| Checkout/order UX | Exact card tender/reference selection, literal matching on both held order searches, stable customer selection, confirmation before replacing draft. |
+| Receipt/report | Backend receipt snapshot, correct gross subtotal, signed audited refund transactions, consistent net totals and negative-value chart support. |
+| Backup/restore/reset | Admin-only full snapshot, checked ZIP, staged database validation, restore before DB load, retained prior data, pre-reset backup. |
+| Electron and build | Node integration off, context isolation on, restricted IPC, no remote module, CSP restricted and no unsafe-eval; legacy HTML inline handlers remain permitted. Build/release workflows use matching version and tag. |
+| Dependency advisories | Remove unused runtime modules; update remaining dependencies; replace ZIP creation library; pin patched query parser. |
+| Help/updater | Implement local Help and accurately state automatic updates are unavailable until a trusted release feed is configured. Verified manual installer release path retained. |
+
+## Deliberate boundaries
+
+POS Link remains an encrypted peer replication system, not an offline cross-device inventory reservation service. Offline till conflicts require reconciliation. The old unencrypted central server/terminal option is disabled rather than carried forward insecurely. The refund UI records a full manual reversal with reason, but does not issue a bank/card refund or automatically put returned medicines back on the shelf. Existing sales are never rewritten to invent costs, dates, leading zeros, or original receipt settings. Backups are local sensitive ZIP archives, not encrypted portable key exports. User has to configure the till number per computer; backup restore clears potentially stale workspace drafts, not the restored sales database. Legacy user passwords are preserved except the default admin password must be changed.
+
+## Windows acceptance checklist
+
+1. Create a verified backup with the old version, close all POS processes, then start the new version separately. Verify existing staff, products, quantities, customers, historic sales and settings.
+2. Sign in; if using the default administrator password, create the required new password. Configure currency, VAT and the correct local till number. Test staff restricted access and logout.
+3. Create a draft; refresh and navigate Counter → Ledger → Insights → Counter. Verify the cart and report filters remain; confirm graphs reappear. Check a physical barcode scanner and printer.
+4. Test cash, correct VAT/discount, card recording with a non-sensitive reference, holds, customer edits and a full refund on **test data**. Verify stock, ledger, receipt and Insights are consistent.
+5. Back up test data, add another record, restore the backup while unlinked, restart, verify exact restored records and recovery folder. Do not restore or reset a live database merely for testing.
+6. Pair test tills, transmit sales, disconnect/reconnect, verify stock and ledger reconciliation.
+7. Build/run the Windows installer using `npm run dist:win` or the included release workflow. Verify an actual upgrade on a copy of the data.

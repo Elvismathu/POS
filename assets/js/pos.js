@@ -1,16 +1,9 @@
-const jsPDF = require("jspdf");
-const html2canvas = require("html2canvas");
-const JsBarcode = require("jsbarcode");
-const macaddress = require("macaddress");
-const notiflix = require("notiflix");
-const validator = require("validator");
-const DOMPurify = require("dompurify");
-const _ = require("lodash");
-let fs = require("fs");
-let path = require("path");
-let moment = require("moment");
-let { ipcRenderer } = require("electron");
-
+const bridge=window.POSBridge, env=bridge.environment();
+const notiflix=window.Notiflix, validator=window.validator, DOMPurify=window.DOMPurify, _=window._, moment=window.moment, JsBarcode=window.JsBarcode;
+const ipcRenderer={on:(name,fn)=>name==='app-reload-done'?bridge.onReload(fn):bridge.onMenu(id=>fn(null,id)),send:name=>name==='app-quit'?bridge.quit():bridge.reload()};
+const safe=v=>_.escape(String(v??''));
+const plain=v=>validator.unescape(String(v??''));
+const imageURL=name=>bridge.imageURL(plain(name))||'';
 // When a reload triggered by app-reload finishes, smoothly fade out the
 // transition overlay so the app appears cleanly instead of snapping in
 ipcRenderer.on("app-reload-done", function () {
@@ -28,9 +21,7 @@ ipcRenderer.on("app-reload-done", function () {
 let dotInterval = setInterval(function () {
   $(".dot").text(".");
 }, 3000);
-let Store = require("electron-store");
-const remote = require("@electron/remote");
-const app = remote.app;
+
 let cart = [];
 let index = 0;
 let allUsers = [];
@@ -55,13 +46,12 @@ let order_index = 0;
 let user_index = 0;
 let product_index = 0;
 let transaction_index;
-const appName = process.env.APPNAME;
-const appData = process.env.APPDATA;
+const appName=env.appName;
 let host = "localhost";
-let port = process.env.PORT;
-let img_path = path.join(appData, appName, "uploads", "/");
+let port=env.port;
+
 let api = "http://" + host + ":" + port + "/api/";
-const bcrypt = require("bcryptjs");
+
 let categories = [];
 let holdOrderList = [];
 let customerOrderList = [];
@@ -72,18 +62,60 @@ let auth_error = "Incorrect username or password";
 let auth_empty = "Please enter a username and password";
 let holdOrderlocation = $("#renderHoldOrders");
 let customerOrderLocation = $("#renderCustomerOrders");
-let storage = new Store();
+let storage=bridge.storage;
 let settings;
 let platform;
 let user = {};
+const SalesReport=window.POSSalesReport;
 let start = moment().startOf("month");
-let end = moment();
-let start_date = moment(start).toDate();
-let end_date = moment(end).toDate();
+let end = moment().endOf("day");
+let start_date = start.format("YYYY-MM-DD");
+let end_date = end.format("YYYY-MM-DD");
 let by_till = 0;
 let by_user = 0;
 let by_status = 1;
-const default_item_img = path.join("assets","images","default.jpg");
+let activeSection = "pos";
+let checkoutPending = false;
+let checkoutInFlight = false;
+window.addEventListener("beforeunload",function(e){ if (checkoutInFlight) e.returnValue=false; });
+let pendingSale = null;
+let restoreDraft = false;
+let ledgerRequest = null;
+let ledgerGeneration = 0;
+const Workspace=window.POSWorkspace;
+function readWorkspace() { return Workspace.read(storage,user,platform); }
+function saveWorkspace(patch) { Workspace.patch(storage,user,platform,patch); }
+function reportParams() { return {start: start_date,end: end_date,user: by_user,till: by_till,status: by_status}; }
+function saveReport() { saveWorkspace({report:reportParams()}); }
+function saveDraft() {
+  if (!restoreDraft) return;
+  saveWorkspace({draft: cart.length || pendingSale ? {
+    cart, holdOrder, pendingSale, discount: $("#inputDiscount").val(),
+    customer: $("#customer").val(), ref: $("#refNumber").val()
+  } : null});
+}
+function resetCart() {
+  cart = []; holdOrder = 0; pendingSale = null;
+  $("#inputDiscount,#refNumber,#payment,#paymentText,#paymentInfo").val("");
+  $("#change").text(""); $("#customer").val("0").trigger("chosen:updated");
+  if (readWorkspace().draft) saveWorkspace({draft:null});
+}
+function updatePicker() {
+  const picker = $("#reportrange").data("daterangepicker");
+  if (picker) { picker.setStartDate(moment(start_date)); picker.setEndDate(moment(end_date).endOf("day")); }
+  $("#reportrange span").text(moment(start_date).format("MMMM D, YYYY")+" - "+moment(end_date).format("MMMM D, YYYY"));
+}
+window.POSReports = {
+  base: () => api.replace(/\/api\/$/, ""),
+  filters: reportParams,
+  setDates: (from,to) => {
+    SalesReport.filters({start:from,end:to});
+    start_date=from; end_date=to; saveReport(); updatePicker();
+    if (activeSection === "ledger") loadTransactions();
+  },
+  setSection: section => saveWorkspace({section,underlyingSection:activeSection}),
+};
+const default_item_img="assets/images/default.jpg";
 const permissions = [
   "perm_products",
   "perm_categories",
@@ -106,7 +138,7 @@ const {
   getStockStatus,
   checkFileExists,
   setContentSecurityPolicy,
-} = require("./utils");
+} = window.POSUtils;
 
 //set the content security policy of the app
 setContentSecurityPolicy();
@@ -120,16 +152,16 @@ $(function () {
 
   $("#reportrange").daterangepicker(
     {
-      startDate: start,
-      endDate: end,
+      startDate: moment(start_date),
+      endDate: moment(end_date).endOf("day"),
       autoApply: true,
-      timePicker: true,
+      timePicker: false,
       timePicker24Hour: true,
       timePickerIncrement: 10,
       timePickerSeconds: true,
       // minDate: '',
       ranges: {
-        Today: [moment().startOf("day"), moment()],
+        Today: [moment().startOf("day"), moment().endOf("day")],
         Yesterday: [
           moment().subtract(1, "days").startOf("day"),
           moment().subtract(1, "days").endOf("day"),
@@ -143,7 +175,6 @@ $(function () {
           moment().endOf("day"),
         ],
         "This Month": [moment().startOf("month"), moment().endOf("month")],
-        "This Month": [moment().startOf("month"), moment()],
         "Last Month": [
           moment().subtract(1, "month").startOf("month"),
           moment().subtract(1, "month").endOf("month"),
@@ -153,7 +184,7 @@ $(function () {
     cb,
   );
 
-  cb(start, end);
+  updatePicker();
 
   $("#expirationDate").daterangepicker({
     singleDatePicker: true,
@@ -197,41 +228,54 @@ $.fn.serializeObject = function () {
   return o;
 };
 
-auth = storage.get("auth");
-user = storage.get("user");
+auth = storage.get("auth");user = storage.get("user");
+function expireSession(){storage.delete("auth");storage.delete("user");ipcRenderer.send("app-reload")}
+$.ajaxPrefilter(function(options,original,jqXHR){
+  const url=new URL(options.url,location.href);
+  if((url.hostname==='localhost'||url.hostname==='127.0.0.1')&&String(url.port)===String(port)){
+    const token=storage.get('auth')?.token;if(token)jqXHR.setRequestHeader('Authorization','Bearer '+token);
+  }
+});
+$(document).ajaxError(function(e,xhr,opts){
+ if(xhr.status===401&&storage.get('auth')?.token&&!opts.url.includes('/users/login'))expireSession();
+ else if([400,403,404,409,503].includes(xhr.status)&&xhr.responseJSON?.error&&!opts.url.includes('/users/password'))notiflix.Notify.failure(xhr.responseJSON.error);
+});
+
 
 $("#main_app").hide();
-if (auth == undefined) {
-  $.get(api + "users/check/", function (data) {});
+if (!auth?.token || !user || user._id == null) {
+  $("#pos-submit-btn").prop("disabled",true);
+  $.get(api + "users/check/").done(()=>$("#pos-submit-btn").prop("disabled",false)).fail(()=>notiflix.Notify.failure("Could not initialize POS. Refresh to retry."));
 
   authenticate();
 } else {
   $("#login").css("opacity","0").fadeOut(200);
   // Fade main_app in after a short settle — data starts loading in background
   $("#main_app").css({opacity:0, display:"block"}).animate({opacity:1}, 350);
-  platform = storage.get("settings");
-
-  if (platform != undefined) {
-    if (platform.app == "Network Point of Sale Terminal") {
-      api = "http://" + platform.ip + ":" + port + "/api/";
-      perms = true;
-    }
-  }
-
-  $.get(api + "users/user/" + user._id, function (data) {
-    user = data;
-    $("#loggedin-user").text(user.fullname);
+  platform=storage.get("settings")||{app:"Standalone Point of Sale",till:1};
+  if(platform.ip){const previous={...platform};platform={app:"Standalone Point of Sale",till:Number(platform.till)||1};if(!Workspace.read(storage,user,platform).draft){const old=Workspace.read(storage,user,previous);if(old.draft)Workspace.patch(storage,user,platform,old)}storage.set("settings",platform)}
+  const userRequest = $.get(api + "users/user/" + user._id, function (data) {
+    if (data && data._id != null) { user = data; $("#loggedin-user").text(user.fullname); }
+    else { storage.delete("auth"); storage.delete("user"); ipcRenderer.send("app-reload"); }
   });
 
-  $.get(api + "settings/get", function (data) {
-    settings = data.settings;
-  });
+  const settingsRequest = $.get(api + "settings/get", function (data) { settings = data && data.settings; if(data?.localTill){platform.till=data.localTill;storage.set("settings",platform)} });
 
-  $.get(api + "users/all", function (users) {
+  const usersRequest = $.get(api + "users/directory", function (users) {
     allUsers = [...users];
   });
 
+  const saved = readWorkspace();
+  if (saved.report && saved.report.start && saved.report.end) {
+    try {
+      SalesReport.filters(saved.report);
+      start_date = saved.report.start; end_date = saved.report.end;
+      by_user = saved.report.user || 0; by_till = saved.report.till || 0; by_status = saved.report.status ?? 1;
+    } catch (_) {}
+  }
   $(document).ready(function () {
+    $.when(userRequest,settingsRequest,usersRequest).done(function () {
+    if (!storage.get("auth") || !user) return;
     //update title based on company
     let appTitle = !!settings ? `${validator.unescape(settings.store)} - ${appName}` : appName;
     $("title").text(appTitle);
@@ -242,16 +286,45 @@ if (auth == undefined) {
 
     $(".loading").hide();
 
-    loadCategories();
-    loadProducts();
-    loadCustomers();
+    if (settings) { vat = Number(settings.percentage) || 0; $("#taxInfo").text(settings.charge_tax ? vat : 0); }
+    $.when(loadCategories(),loadProducts(),loadCustomers()).done(async function () {
+      if (!settings) return;
+      const draft = readWorkspace().draft;
+      if (draft && Array.isArray(draft.cart)) {
+        let completed = false;
+        if (draft.pendingSale) {
+          try {
+            const tx = await $.get(api + encodeURIComponent(draft.pendingSale.id));
+            completed = Workspace.committed(draft.pendingSale,tx);
+          } catch (err) {
+            if (err.status !== 404) {
+              notiflix.Notify.failure("Could not verify previous checkout. Refresh before making another sale.");
+              return;
+            }
+          }
+        }
+        if (!completed) {
+          cart = draft.cart; holdOrder = draft.holdOrder || 0;
+          pendingSale = draft.pendingSale || null;
+          $("#inputDiscount").val(draft.discount || "");
+          try{selectCustomer(JSON.parse(draft.customer||"0"))}catch{selectCustomer(0)}
+          $("#refNumber").val(draft.ref || "");
+        } else resetCart();
+      }
+      restoreDraft = true;
+      $(document).renderTable(cart);
+      $("#status").val(by_status);
+      if ((saved.section === "ledger" || (saved.section === "insights" && saved.underlyingSection === "ledger")) && user.perm_transactions != 0) $("#transactions").trigger("click");
+      if (saved.section === "insights" && user.perm_transactions != 0) $("#analyticsModal").modal("show");
+    }).fail(function () { notiflix.Notify.failure("Unable to load store data. Refresh to retry."); });
 
     if (settings && validator.unescape(settings.symbol)) {
       $("#price_curr, #payment_curr, #change_curr").text(validator.unescape(settings.symbol));
     }
 
     setTimeout(function () {
-      if (settings == undefined && auth != undefined) {
+      if (!settings && auth != undefined) {
+        $("#net_settings_form").hide(); $("#settings_form").show();
         $("#settingsModal").modal("show");
       } else {
         vat = parseFloat(validator.unescape(settings.percentage));
@@ -261,12 +334,13 @@ if (auth == undefined) {
 
     $("#settingsModal").on("hide.bs.modal", function () {
       setTimeout(function () {
-        if (settings == undefined && auth != undefined) {
+        if (!settings && auth != undefined) {
           $("#settingsModal").modal("show");
         }
       }, 1000);
     });
 
+    if (Number(user._id)!==1) $("#reset-system-btn,#reset-admin-password").prop("disabled",true);
     if (0 == user.perm_products) {
       $(".p_one").hide();
     }
@@ -280,18 +354,19 @@ if (auth == undefined) {
       $(".p_four").hide();
     }
     if (0 == user.perm_settings) {
-      $(".p_five").hide();
+      $(".p_five,#link-open").hide();
     }
 
     function loadProducts() {
-      $.get(api + "inventory/products", function (data) {
+      return $.get(api + "inventory/products", function (data) {
         data.forEach((item) => {
-          item.price = parseFloat(item.price).toFixed(2);
+          item.img = item.img || "";
+          item.price = (Number(item.price)||0).toFixed(2);
         });
 
         allProducts = [...data];
 
-        loadProductList();
+        if (settings) loadProductList();
 
         let delay = 0;
         let expiredCount = 0;
@@ -341,7 +416,7 @@ if (auth == undefined) {
         let customImg = false;
         let item_img = default_item_img;
         if (item.img !== "") {
-          const candidate = path.join(img_path, item.img);
+          const candidate = imageURL(item.img);
           if (checkFileExists(candidate)) {
             customImg = true;
             item_img = candidate;
@@ -366,7 +441,7 @@ if (auth == undefined) {
     }
 
     function loadCategories() {
-      $.get(api + "categories/all", function (data) {
+      return $.get(api + "categories/all", function (data) {
         allCategories = data;
         Drawers.cats = data;
         loadCategoryList();
@@ -378,21 +453,39 @@ if (auth == undefined) {
         $("#category,#categories").html(`<option value="0">Select</option>`);
         allCategories.forEach((category) => {
           $("#category,#categories").append(
-            `<option value="${category._id}">${category.name}</option>`,
+            $("<option>",{value:String(category._id),text:category.name}),
           );
         });
       });
     }
 
+    function selectCustomer(customer){
+      let value="0";$("#customer option").each(function(){try{if(String(JSON.parse(this.value)?.id)===String(customer?.id)&&customer?.id!=null)value=this.value}catch{}});
+      $("#customer").val(value).trigger("chosen:updated");
+    }
+    $("#customer-directory-open").on("click",function(){
+      $.get(api+"customers/all",function(customers){
+       const list=$("#customer-directory-list").empty();
+       if(!customers.length)list.append($("<p>",{text:"No customers saved."}));
+       for(const c of customers){
+        const row=$("<div>",{class:"form-group"}).append($("<strong>",{text:c.name+" · "+(c.phone||"No phone")}));
+        if(Number(user._id)===1||Number(user.perm_settings)===1)$("<button>",{class:"btn btn-sm btn-default",text:"Edit"}).appendTo(row).on("click",()=>{
+          const form=$("#customer-directory-edit").show();form.find("[name=id]").val(c._id);for(const f of ["name","phone","email","address"])form.find("[name="+f+"]").val(c[f]||"");
+        });
+        if(Number(user._id)===1||Number(user.perm_settings)===1)$("<button>",{class:"btn btn-sm btn-danger",text:"Delete"}).appendTo(row).on("click",()=>notiflix.Confirm.show("Delete customer?","Historical receipts are preserved.","Delete","Cancel",()=>$.ajax({url:api+"customers/customer/"+encodeURIComponent(c._id),type:"DELETE",success:()=>{loadCustomers();$("#customer-directory-open").trigger("click")}})));
+        list.append(row);
+       }
+      });
+    });
+    $("#customer-directory-edit").on("submit",function(e){e.preventDefault();const v=$(this).serializeObject();$.ajax({url:api+"customers/customer",type:"PUT",contentType:"application/json",data:JSON.stringify({_id:v.id,name:v.name,phone:v.phone,email:v.email,address:v.address}),success:()=>{$(this).hide();loadCustomers();$("#customer-directory-open").trigger("click");notiflix.Notify.success("Customer updated.")}})});
     function loadCustomers() {
-      $.get(api + "customers/all", function (customers) {
+      return $.get(api + "customers/all", function (customers) {
         $("#customer").html(
           `<option value="0" selected="selected">Walk in customer</option>`,
         );
 
         customers.forEach((cust) => {
-          let customer = `<option value='{"id": ${cust._id}, "name": "${cust.name}"}'>${cust.name}</option>`;
-          $("#customer").append(customer);
+          $("#customer").append($("<option>", {value:JSON.stringify({id:cust._id,name:cust.name}),text:cust.name}));
         });
       });
     }
@@ -406,7 +499,7 @@ if (auth == undefined) {
             "Ok",
           );
         } else {
-          if (count > 0) {
+          if (count > 0 || Number(stock) !== 1) {
             $(this).addProductToCart(product);
           } else {
             if (stock == 1) {
@@ -442,21 +535,21 @@ if (auth == undefined) {
         processData: false,
         success: function (product) {
           $(".search-barcode-btn").html(searchBarCodeIcon);
-          const expired = isExpired(product.expirationDate);
-          if (product._id != undefined && product.quantity >= 1 && !expired) {
+          const expired = !product || isExpired(product.expirationDate);
+          if (product && product._id != undefined && (product.quantity >= 1 || Number(product.stock)!==1) && !expired) {
             $(this).addProductToCart(product);
             $("#searchBarCode").get(0).reset();
             $("#basic-addon2").empty();
             $("#basic-addon2").append(
               $("<i>", { class: "glyphicon glyphicon-ok" }),
             );
-          } else if (expired) {
+          } else if (product && expired) {
             notiflix.Report.failure(
               "Expired!",
               `${product.name} is expired`,
               "Ok",
             );
-          } else if (product.quantity < 1) {
+          } else if (product && product.quantity < 1) {
             notiflix.Report.info(
               "Out of stock!",
               "This item is currently unavailable",
@@ -477,6 +570,7 @@ if (auth == undefined) {
           }
         },
         error: function (err) {
+          $(".search-barcode-btn").html(searchBarCodeIcon);
           if (err.status === 422) {
             $(this).showValidationError(data);
             $("#basic-addon2").append(
@@ -510,10 +604,13 @@ if (auth == undefined) {
     });
 
     $.fn.addProductToCart = function (data) {
+      if (!restoreDraft || checkoutPending) return;
       item = {
         id: data._id,
         product_name: data.name,
-        sku: data.sku,
+        sku: data.sku || data.barcode,
+        cost: data.cost ?? null,
+        category_name: allCategories.find(c => String(c._id) === String(data.category))?.name || "Uncategorized",
         price: data.price,
         quantity: 1,
       };
@@ -543,6 +640,7 @@ if (auth == undefined) {
 
     $.fn.calculateCart = function () {
       let total = 0;
+      if (!settings) return;
       let grossTotal;
       let total_items = 0;
       $.each(cart, function (index, data) {
@@ -550,37 +648,30 @@ if (auth == undefined) {
         total_items += parseInt(data.quantity);
       });
       $("#total").text(total_items);
-      total = total - $("#inputDiscount").val();
-      $("#price").text(validator.unescape(settings.symbol) + moneyFormat(total.toFixed(2)));
-
-      subTotal = total;
-
-      if ($("#inputDiscount").val() >= total) {
-        $("#inputDiscount").val(0);
-      }
-
-      if (settings.charge_tax) {
-        totalVat = (total * vat) / 100;
-        grossTotal = total + totalVat;
-      } else {
-        grossTotal = total;
-      }
-
+      total=Math.round(total*100)/100; const grossSubtotal=total;
+      const discount = Math.round(Math.max(0, Math.min(total, Number($("#inputDiscount").val()) || 0))*100)/100;
+      if ($("#inputDiscount").val() !== "" && Number($("#inputDiscount").val()) !== discount) $("#inputDiscount").val(discount);
+      total = Math.round((total - discount)*100)/100;
+      $("#price").text(validator.unescape(settings.symbol) + moneyFormat(grossSubtotal.toFixed(2)));
+      subTotal = grossSubtotal;
+      totalVat = settings.charge_tax ? Math.round(total * vat)/100 : 0;
+      grossTotal = total + totalVat;
       orderTotal = grossTotal.toFixed(2);
 
       $("#gross_price").text(validator.unescape(settings.symbol) + moneyFormat(orderTotal));
       $("#payablePrice").val(moneyFormat(grossTotal));
+      saveDraft();
     };
 
     $.fn.renderTable = function (cartList) {
       $("#cartTable .card-body").empty();
       $(this).calculateCart();
-      const sym = validator.unescape(settings.symbol);
+      const sym = safe(plain(settings.symbol));
       let rows = "";
       $.each(cartList, function (index, data) {
         rows += `<div class="slip-line">
           <span class="ln-no">${index + 1}</span>
-          <div class="ln-name">${data.product_name}<small>${sym}${moneyFormat(parseFloat(data.price).toFixed(2))} each</small></div>
+          <div class="ln-name">${safe(plain(data.product_name))}<small>${sym}${moneyFormat(parseFloat(data.price).toFixed(2))} each</small></div>
           <div class="qty" data-i="${index}">
             <button type="button" class="qty-minus" aria-label="Less"><i class="fa fa-minus"></i></button>
             <input type="text" readonly value="${data.quantity}" aria-label="Quantity">
@@ -606,16 +697,19 @@ if (auth == undefined) {
     });
 
     $.fn.deleteFromCart = function (index) {
+      if (checkoutPending) return;
       cart.splice(index, 1);
       $(this).renderTable(cart);
     };
 
     $.fn.qtIncrement = function (i) {
+      if (checkoutPending || !cart[i]) return;
       item = cart[i];
       let product = allProducts.filter(function (selected) {
         return selected._id == parseInt(item.id);
       });
 
+      if (!product.length) { notiflix.Notify.failure("Product no longer exists in inventory."); return; }
       if (product[0].stock == 1) {
         if (item.quantity < product[0].quantity) {
           item.quantity = parseInt(item.quantity) + 1;
@@ -634,6 +728,7 @@ if (auth == undefined) {
     };
 
     $.fn.qtDecrement = function (i) {
+      if (checkoutPending || !cart[i]) return;
       item = cart[i];
       if (item.quantity > 1) {
         item.quantity = parseInt(item.quantity) - 1;
@@ -642,12 +737,14 @@ if (auth == undefined) {
     };
 
     $.fn.qtInput = function (i) {
+      if (checkoutPending || !cart[i]) return;
       item = cart[i];
       item.quantity = $(this).val();
       $(this).renderTable(cart);
     };
 
     $.fn.cancelOrder = function () {
+      if (checkoutPending) return;
       if (cart.length > 0) {
         const diagOptions = {
           title: "Are you sure?",
@@ -668,9 +765,8 @@ if (auth == undefined) {
           diagOptions.okButtonText,
           diagOptions.cancelButtonText,
           () => {
-            cart = [];
+            resetCart();
             $(this).renderTable(cart);
-            holdOrder = 0;
             notiflix.Report.success(
               "Cleared!",
               "All items have been removed.",
@@ -684,7 +780,7 @@ if (auth == undefined) {
     };
 
     $("#payButton").on("click", function () {
-      if (cart.length != 0) {
+      if (restoreDraft && !checkoutPending && cart.length != 0) {
         $("#paymentModel").modal("toggle");
       } else {
         notiflix.Report.warning("Oops!", "There is nothing to pay!", "Ok");
@@ -692,7 +788,7 @@ if (auth == undefined) {
     });
 
     $("#hold").on("click", function () {
-      if (cart.length != 0) {
+      if (restoreDraft && !checkoutPending && cart.length != 0) {
         $("#dueModal").modal("toggle");
       } else {
         notiflix.Report.warning("Oops!", "There is nothing to hold!", "Ok");
@@ -703,7 +799,12 @@ if (auth == undefined) {
       notiflix.Report.success("Done", "print job complete", "Ok");
     }
 
+    $("#customer,#refNumber").on("change input",saveDraft);
     $.fn.submitDueOrder = function (status) {
+      if (checkoutPending || !restoreDraft || !cart.length || !settings) return;
+      if (status === 1 && (Number($("#payment").val().replace(/,/g,"")) < Number(orderTotal) || !Number.isFinite(Number($("#payment").val().replace(/,/g,""))))) {
+        notiflix.Notify.failure("Payment must cover the sale total."); return;
+      }
       let items = "";
       let payment = 0;
       paymentType = $('.list-group-item.active').data('payment-type');
@@ -719,8 +820,8 @@ if (auth == undefined) {
       let discount = $("#inputDiscount").val();
       let customer = JSON.parse($("#customer").val());
       let date = moment(currentTime).format("YYYY-MM-DD HH:mm:ss");
-      let paymentAmount = $("#payment").val().replace(",", "");
-      let changeAmount = $("#change").text().replace(",", "");
+      let paymentAmount = $("#payment").val().replace(/,/g, "");
+      let changeAmount = $("#change").text().replace(/,/g, "");
       let paid =
         $("#payment").val() == "" ? "" : parseFloat(paymentAmount).toFixed(2);
       let change =
@@ -787,11 +888,11 @@ if (auth == undefined) {
         orderNumber = holdOrder;
         method = "PUT";
       } else {
-        orderNumber = Math.floor(Date.now() / 1000);
+        orderNumber = pendingSale ? pendingSale.id : Date.now()*1000+Math.floor(Math.random()*1000);
         method = "POST";
       }
 
-      logo = path.join(img_path, validator.unescape(settings.img));
+      let logo=imageURL(settings.img);
 
       receipt = `<div style="font-size: 10px">                            
         <p style="text-align: center;">
@@ -800,9 +901,9 @@ if (auth == undefined) {
             ? `<img style='max-width: 50px' src='${logo}' /><br>`
             : ``
         }
-            <span style="font-size: 22px;">${validator.unescape(settings.store)}</span> <br>
-            ${validator.unescape(settings.address_one)} <br>
-            ${validator.unescape(settings.address_two)} <br>
+            <span style="font-size: 22px;">${safe(plain(settings.store))}</span> <br>
+            ${safe(plain(settings.address_one))} <br>
+            ${safe(plain(settings.address_two))} <br>
             ${
               validator.unescape(settings.contact) != "" ? "Tel: " + validator.unescape(settings.contact) + "<br>" : ""
             } 
@@ -816,7 +917,7 @@ if (auth == undefined) {
             Customer : ${
               customer == 0 ? "Walk in customer" : _.escape(customer.name)
             } <br>
-            Cashier : ${user.fullname} <br>
+            Cashier : ${safe(user.fullname)} <br>
             Date : ${date}<br>
             </p>
 
@@ -867,13 +968,13 @@ if (auth == undefined) {
             <hr>
             <br>
             <p style="text-align: center;">
-             ${validator.unescape(settings.footer)}
+             ${safe(plain(settings.footer))}
              </p>
             </div>`;
 
       if (status == 3) {
         if (cart.length > 0) {
-          printJS({ printable: receipt, type: "raw-html" });
+          printJS({ printable: DOMPurify.sanitize(receipt,{ALLOW_UNKNOWN_PROTOCOLS:true}), type: "raw-html" });
 
           $(".loading").hide();
           return;
@@ -883,7 +984,11 @@ if (auth == undefined) {
         }
       }
 
+      pendingSale = {id:orderNumber,token:pendingSale?.token || crypto.randomUUID()};
+      checkoutPending = true; checkoutInFlight = true; saveDraft();
+      $("#confirmPayment,#payButton,#hold").prop("disabled",true);
       let data = {
+        checkout_token: pendingSale.token,
         order: orderNumber,
         ref_number: refNumber,
         discount: discount,
@@ -914,8 +1019,8 @@ if (auth == undefined) {
         cache: false,
         processData: false,
         success: function (data) {
-          cart = [];
-          receipt = DOMPurify.sanitize(receipt,{ ALLOW_UNKNOWN_PROTOCOLS: true });
+          resetCart();$("#refund-panel").remove();
+          receipt=makeReceipt(data);
           $("#viewTransaction").html("");
           $("#viewTransaction").html(receipt);
           $("#orderModal").modal("show");
@@ -931,18 +1036,18 @@ if (auth == undefined) {
 
         error: function (data) {
           $(".loading").hide();
-          $("#dueModal").modal("toggle");
+          if ([400,404,409].includes(data.status)) { pendingSale=null; saveDraft(); }
           notiflix.Report.failure(
-            "Something went wrong!",
-            "Please refresh this page and try again",
+            "Sale not confirmed",
+            data.responseJSON?.error || "Your cart is retained. Refresh to check whether the sale was saved before retrying.",
             "Ok",
           );
         },
+        complete: function () {
+          checkoutInFlight = false; checkoutPending = !!pendingSale;
+          $("#confirmPayment,#payButton,#hold").prop("disabled",checkoutPending);
+        }
       });
-
-      $("#refNumber").val("");
-      $("#change").text("");
-      $("#payment,#paymentText").val("");
     };
 
     $.get(api + "on-hold", function (data) {
@@ -1014,34 +1119,30 @@ if (auth == undefined) {
 
     $.fn.calculatePrice = function (data) {
       totalPrice = 0;
-      $.each(data.products, function (index, product) {
+      $.each(data.items || data.products || [], function (index, product) {
         totalPrice += product.price * product.quantity;
       });
 
-      let vat = (totalPrice * data.vat) / 100;
-      totalPrice = (totalPrice + vat - data.discount).toFixed(0);
+      totalPrice = Number(data.total || 0).toFixed(2);
 
       return totalPrice;
     };
 
-    $.fn.orderDetails = function (index, orderType) {
+    $.fn.orderDetails = function (index, orderType, confirmed=false) {
+      if(cart.length&&!confirmed){notiflix.Confirm.show("Replace draft?","Opening this held order will replace the current cart.","Open order","Keep draft",()=>$(document).orderDetails(index,orderType,true));return}
       $("#refNumber").val("");
 
+      if (checkoutPending || !restoreDraft) return;
       if (orderType == 1) {
+        $("#inputDiscount").val(holdOrderList[index].discount || 0);
         $("#refNumber").val(holdOrderList[index].ref_number);
 
-        $("#customer option:selected").removeAttr("selected");
-
-        $("#customer option")
-          .filter(function () {
-            return $(this).text() == "Walk in customer";
-          })
-          .prop("selected", true);
-
+        selectCustomer(holdOrderList[index].customer);
         holdOrder = holdOrderList[index]._id;
         cart = [];
         $.each(holdOrderList[index].items, function (index, product) {
           item = {
+            ...product,
             id: product.id,
             product_name: product.product_name,
             sku: product.sku,
@@ -1051,20 +1152,15 @@ if (auth == undefined) {
           cart.push(item);
         });
       } else if (orderType == 2) {
+        $("#inputDiscount").val(customerOrderList[index].discount || 0);
         $("#refNumber").val("");
 
-        $("#customer option:selected").removeAttr("selected");
-
-        $("#customer option")
-          .filter(function () {
-            return $(this).text() == customerOrderList[index].customer.name;
-          })
-          .prop("selected", true);
-
+        selectCustomer(customerOrderList[index].customer);
         holdOrder = customerOrderList[index]._id;
         cart = [];
         $.each(customerOrderList[index].items, function (index, product) {
           item = {
+            ...product,
             id: product.id,
             product_name: product.product_name,
             sku: product.sku,
@@ -1074,6 +1170,7 @@ if (auth == undefined) {
           cart.push(item);
         });
       }
+      pendingSale = null;
       $(this).renderTable(cart);
       $("#holdOrdersModal").modal("hide");
       $("#customerModal").modal("hide");
@@ -1145,7 +1242,6 @@ if (auth == undefined) {
       e.preventDefault();
 
       let custData = {
-        _id: Math.floor(Date.now() / 1000),
         name: $("#userName").val(),
         phone: $("#phoneNumber").val(),
         email: $("#emailAddress").val(),
@@ -1160,6 +1256,7 @@ if (auth == undefined) {
         cache: false,
         processData: false,
         success: function (data) {
+          custData=data;
           $("#newCustomer").modal("hide");
           notiflix.Report.success(
             "Customer added!",
@@ -1170,13 +1267,13 @@ if (auth == undefined) {
           $("#customer").append(
             $("<option>", {
               text: custData.name,
-              value: `{"id": ${custData._id}, "name": ${custData.name}}`,
+              value: JSON.stringify({id:custData._id,name:custData.name}),
               selected: "selected",
             }),
           );
 
           $("#customer")
-            .val(`{"id": ${custData._id}, "name": ${custData.name}}`)
+            .val(JSON.stringify({id:custData._id,name:custData.name}))
             .trigger("chosen:updated");
         },
         error: function (data) {
@@ -1194,6 +1291,7 @@ if (auth == undefined) {
 
     $("#cardInfo").hide();
 
+    $("#paymentModel").on("show.bs.modal",()=>{$("#payment,#paymentText,#paymentInfo").val("");$("#cash").trigger("click");$("#confirmPayment").hide()});
     $("#payment").on("input", function () {
       $(this).calculateChange();
     });
@@ -1210,8 +1308,8 @@ if (auth == undefined) {
     });
 
     $("#transactions").on("click", function () {
+      activeSection = "ledger"; saveWorkspace({section:activeSection});
       loadTransactions();
-      loadUserList();
 
       $("#pos_view").hide();
       $("#transactions_view").show();
@@ -1220,6 +1318,7 @@ if (auth == undefined) {
     });
 
     $("#pointofsale").on("click", function () {
+      activeSection = "pos"; saveWorkspace({section:activeSection});
       $("#pos_view").show();
       $("#transactions_view").hide();
       $("#transactions, #pointofsale").removeClass("active");
@@ -1250,7 +1349,6 @@ if (auth == undefined) {
       $(this).attr("method", "POST");
 
       $(this).ajaxSubmit({
-        contentType: "application/json",
         success: function (response) {
           $("#saveProduct").get(0).reset();
           $("#current_img").text("");
@@ -1335,26 +1433,26 @@ if (auth == undefined) {
         })
         .prop("selected", true);
 
-      $("#productName").val(allProducts[index].name);
+      $("#productName").val(plain(allProducts[index].name));
       $("#product_price").val(allProducts[index].price);
+      $("#product_cost").val(allProducts[index].cost ?? "");
       $("#quantity").val(allProducts[index].quantity);
       $("#barcode").val(allProducts[index].barcode || allProducts[index]._id);
       $("#expirationDate").val(allProducts[index].expirationDate);
       $("#minStock").val(allProducts[index].minStock || 1);
       $("#product_id").val(allProducts[index]._id);
+      $("#originalQuantity").val(allProducts[index].quantity);
       $("#img").val(allProducts[index].img);
 
       if (allProducts[index].img != "") {
         $("#imagename").hide();
         $("#current_img").html(
-          `<img src="${img_path + allProducts[index].img}" alt="">`,
+          `<img src="${imageURL(allProducts[index].img)}" alt="">`,
         );
         $("#rmv_img").show();
       }
 
-      if (allProducts[index].stock == 0) {
-        $("#stock").prop("checked", true);
-      }
+      $("#stock").prop("checked",Number(allProducts[index].stock)===0);
 
       $("#newProduct").modal("show");
     };
@@ -1364,6 +1462,7 @@ if (auth == undefined) {
     });
 
     $.fn.editUser = function (index) {
+      ownUserEdit=false;$("#current-password-group").hide();$("#saveUser").get(0).reset();
       user_index = index;
 
       $("#Users").modal("hide");
@@ -1376,7 +1475,7 @@ if (auth == undefined) {
       $("#password").attr("placeholder", "New Password");
     
 
-      for (perm of permissions) {
+      for (const perm of permissions) {
         var el = "#" + perm;
         if (allUsers[index][perm] == 1) {
           $(el).prop("checked", true);
@@ -1496,14 +1595,14 @@ if (auth == undefined) {
 
         users.forEach((user, index) => {
           state = [];
-          let class_name = "";
+          let class_name = "", login_status = "", login_time = "";
 
-          if (user.status != "") {
+          if (user.status) {
             state = user.status.split("_");
             login_status = state[0];
             login_time = state[1];
 
-            switch (login) {
+            switch (login_status) {
               case "Logged In":
                 class_name = "btn-default";
 
@@ -1516,8 +1615,8 @@ if (auth == undefined) {
 
           counter++;
           user_list += `<tr>
-            <td>${user.fullname}</td>
-            <td>${user.username}</td>
+            <td>${safe(user.fullname)}</td>
+            <td>${safe(user.username)}</td>
             <td class="${class_name}">${
               state.length > 0 ? login_status : ""
             } <br><small> ${state.length > 0 ? login_time : ""}</small></td>
@@ -1566,7 +1665,7 @@ if (auth == undefined) {
         const expiryDate = moment(product.expirationDate, DATE_FORMAT);
 
         //show stock status indicator
-        const stockStatus = getStockStatus(product.quantity,product.minStock);
+        const stockStatus = getStockStatus(Number(product.quantity)||0,Number(product.minStock)||0);
           if(stockStatus<=0)
           {
           if (stockStatus === 0) {
@@ -1603,7 +1702,7 @@ if (auth == undefined) {
         }
         else
         {
-          product_img = img_path + product.img;
+          product_img = imageURL(product.img);
           product_img = checkFileExists(product_img)
           ? product_img
           : default_item_img;
@@ -1616,13 +1715,13 @@ if (auth == undefined) {
           product._id +
           `"></td>
             <td>${product.img !== "" && product_img !== default_item_img ? `<img class="thumb" src="${product_img}" alt="">` : Drawers.ico(Drawers.look(product.category).icon, Drawers.look(product.category).color)}</td>
-            <td>${product.name}
+            <td>${safe(plain(product.name))}
             ${product.expiryAlert}</td>
-            <td>${validator.unescape(settings.symbol)}${product.price}</td>
-            <td>${product.stock == 1 ? product.quantity : "N/A"}
+            <td>${safe(plain(settings.symbol))}${safe(product.price)}</td>
+            <td>${product.stock == 1 ? safe(product.quantity) : "N/A"}
             ${product.stockAlert}
             </td>
-            <td>${product.expirationDate}</td>
+            <td>${safe(product.expirationDate)}</td>
             <td>${Drawers.catLabel(product.category)}</td>
             <td class="nobr"><span class="btn-group"><button onClick="$(this).editProduct(${index})" class="btn btn-warning btn-sm"><i class="fa fa-edit"></i></button><button onClick="$(this).deleteProduct(${
               product._id
@@ -1633,11 +1732,7 @@ if (auth == undefined) {
 
           products.forEach((product) => {
             let bcode = product.barcode || product._id;
-            $("#" + product._id + "").JsBarcode(bcode, {
-              width: 2,
-              height: 25,
-              fontSize: 14,
-            });
+            try { JsBarcode(document.getElementById(String(product._id)), String(bcode), { width:2,height:25,fontSize:14 }); } catch (e) { console.warn("Invalid barcode for product",product._id); }
           });
         }
       });
@@ -1703,7 +1798,7 @@ if (auth == undefined) {
         diagOptions.okButtonText,
         diagOptions.cancelButtonText,
         () => {
-          $.get(api + "users/logout/" + user._id, function (data) {
+          $.post(api + "users/logout", {}, function (data) {
             storage.delete("auth");
             storage.delete("user");
             ipcRenderer.send("app-reload", "");
@@ -1715,18 +1810,16 @@ if (auth == undefined) {
     $("#settings_form").on("submit", function (e) {
       e.preventDefault();
       let formData = $(this).serializeObject();
-      let mac_address;
+      
 
       api = "http://" + host + ":" + port + "/api/";
 
-      macaddress.one(function (err, mac) {
-        mac_address = mac;
-      });
+
       const appChoice = $("#app").find("option:selected").text();
     
       formData["app"] = appChoice;
-      formData["mac"] = mac_address;
-      formData["till"] = 1;
+
+      formData["till"] = Math.max(1,Math.min(9999,Number($("#local-till").val())||1));
 
       // Update application field in settings form
       let $appField = $("#settings_form input[name='app']");
@@ -1737,31 +1830,29 @@ if (auth == undefined) {
     });
         $appField.length 
             ? $appField.val(formData.app) 
-            : $("#settings_form").append(`<input type="hidden" name="app" value="${$hiddenAppField}" />`);
+            : $("#settings_form").append($hiddenAppField);
 
 
-      if (formData.percentage != "" && typeof formData.percentage === 'number') {
+      if (!Number.isFinite(Number(formData.percentage)) || Number(formData.percentage)<0 || Number(formData.percentage)>100) {
         notiflix.Report.warning(
           "Oops!",
           "Please make sure the tax value is a number",
           "Ok",
         );
       } else {
-        storage.set("settings", formData);
-
         $(this).attr("action", api + "settings/post");
         $(this).attr("method", "POST");
 
         $(this).ajaxSubmit({
-          contentType: "application/json",
           success: function () {
+            storage.set("settings", formData);
             ipcRenderer.send("app-reload", "");
           },
           error: function (jqXHR) {
-            console.error(jqXHR.responseJSON.message);
+            console.error(jqXHR.responseJSON?.message || jqXHR.statusText);
             notiflix.Report.failure(
-              jqXHR.responseJSON.error,
-              jqXHR.responseJSON.message,
+              jqXHR.responseJSON?.error || "Request failed",
+              jqXHR.responseJSON?.message || "Please try again",
               "Ok",
             );
       }
@@ -1769,118 +1860,24 @@ if (auth == undefined) {
     }
   });
 
-    $("#net_settings_form").on("submit", function (e) {
+    $("#net_settings_form").on("submit",function(e){e.preventDefault();notiflix.Notify.warning("Use POS Link to connect tills. Legacy central network mode is disabled for security.");});
+    $("#saveUser").on("submit",function(e){
       e.preventDefault();
-      let formData = $(this).serializeObject();
-
-      if (formData.till == 0 || formData.till == 1) {
-        notiflix.Report.warning(
-          "Oops!",
-          "Please enter a number greater than 1.",
-          "Ok",
-        );
-      } else {
-        if (isNumeric(formData.till)) {
-          formData["app"] = $("#app").find("option:selected").text();
-          storage.set("settings", formData);
-          ipcRenderer.send("app-reload", "");
-        } else {
-          notiflix.Report.warning(
-            "Oops!",
-            "Till number must be a number!",
-            "Ok",
-          );
-        }
-      }
+      const formData=$(this).serializeObject();
+      if(formData.password!==formData.pass){notiflix.Notify.failure("Passwords do not match.");return}
+      if(ownUserEdit&&formData.password&&!formData.current){notiflix.Notify.failure("Enter your current password.");return}
+      $.ajax({url:api+"users/post",type:"POST",data:JSON.stringify(formData),contentType:"application/json",
+        success:()=>{if(ownUserEdit){if(formData.password)expireSession();else ipcRenderer.send("app-reload")}else{$("#userModal").modal("hide");loadUserList();$("#Users").modal("show");notiflix.Notify.success("User details saved.")}},
+        error:xhr=>notiflix.Notify.failure(xhr.responseJSON?.error||"Unable to save user.")});
     });
-
-    $("#saveUser").on("submit", function (e) {
-      e.preventDefault();
-      let formData = $(this).serializeObject();
-
-      if (formData.password != formData.pass) {
-        notiflix.Report.warning("Oops!", "Passwords do not match!", "Ok");
-      }
-
-      if (
-        bcrypt.compare(formData.password, user.password) ||
-        bcrypt.compare(formData.password, allUsers[user_index].password)
-      ) {
-        $.ajax({
-          url: api + "users/post",
-          type: "POST",
-          data: JSON.stringify(formData),
-          contentType: "application/json; charset=utf-8",
-          cache: false,
-          processData: false,
-          success: function (data) {
-            if (ownUserEdit) {
-              ipcRenderer.send("app-reload", "");
-            } else {
-              $("#userModal").modal("hide");
-
-              loadUserList();
-
-              $("#Users").modal("show");
-              notiflix.Report.success("Great!", "User details saved!", "Ok");
-            }
-          },
-          error: function (jqXHR,textStatus, errorThrown) {
-            notiflix.Report.failure(
-              jqXHR.responseJSON.error,
-              jqXHR.responseJSON.message,
-              "Ok",
-            );
-          },
-        });
-      }
+    $("#app").on("change",function(){$("#net_settings_form").hide();$("#settings_form").show()});
+    $("#cashier").on("click",function(){
+      ownUserEdit=true;$("#saveUser").get(0).reset();$("#current-password-group").show();$(".perms").hide();
+      $("#user_id").val(user._id);$("#fullname").val(user.fullname);$("#username").val(plain(user.username));$("#userModal").modal("show");
     });
-
-    $("#app").on("change", function () {
-      if (
-        $(this).find("option:selected").text() ==
-        "Network Point of Sale Terminal"
-      ) {
-        $("#net_settings_form").show(500);
-        $("#settings_form").hide(500);
-        macaddress.one(function (err, mac) {
-          $("#mac").val(mac);
-        });
-      } else {
-        $("#net_settings_form").hide(500);
-        $("#settings_form").show(500);
-      }
+    $("#add-user").on("click",function(){
+      ownUserEdit=false;$("#current-password-group").hide();$(".perms").show();$("#saveUser").get(0).reset();$("#userModal").modal("show");
     });
-
-    $("#cashier").on("click", function () {
-      ownUserEdit = true;
-
-      $("#userModal").modal("show");
-
-      $("#user_id").val(user._id);
-      $("#fullname").val(user.fullname);
-      $("#username").val(user.username);
-      $("#password").attr("placeholder", "New Password");
-
-      for (perm of permissions) {
-        var el = "#" + perm;
-        if (allUsers[index][perm] == 1) {
-          $(el).prop("checked", true);
-        } else {
-          $(el).prop("checked", false);
-        }
-      }
-    });
-
-    $("#add-user").on("click", function () {
-      if (platform.app != "Network Point of Sale Terminal") {
-        $(".perms").show();
-      }
-
-      $("#saveUser").get(0).reset();
-      $("#userModal").modal("show");
-    });
-
     $("#settings").on("click", function () {
       if (platform.app == "Network Point of Sale Terminal") {
         $("#net_settings_form").show(500);
@@ -1889,9 +1886,7 @@ if (auth == undefined) {
         $("#ip").val(platform.ip);
         $("#till").val(platform.till);
 
-        macaddress.one(function (err, mac) {
-          $("#mac").val(mac);
-        });
+
 
         $("#app option")
           .filter(function () {
@@ -1902,7 +1897,8 @@ if (auth == undefined) {
         $("#net_settings_form").hide(500);
         $("#settings_form").show(500);
 
-        $("#settings_id").val("1");
+        if (!settings) { $("#settings_id").val(""); return; }
+        $("#settings_id").val("1");$("#local-till").val(platform.till||1);
         $("#store").val(validator.unescape(settings.store));
         $("#address_one").val(validator.unescape(settings.address_one));
         $("#address_two").val(validator.unescape(settings.address_two));
@@ -1912,13 +1908,11 @@ if (auth == undefined) {
         $("#percentage").val(validator.unescape(settings.percentage));
         $("#footer").val(validator.unescape(settings.footer));
         $("#logo_img").val(validator.unescape(settings.img));
-        if (settings.charge_tax) {
-          $("#charge_tax").prop("checked", true);
-        }
+        $("#charge_tax").prop("checked",!!settings.charge_tax);
         if (validator.unescape(settings.img) != "") {
           $("#logoname").hide();
           $("#current_logo").html(
-            `<img src="${img_path + validator.unescape(settings.img)}" alt="">`,
+            `<img src="${imageURL(settings.img)}" alt="">`,
           );
           $("#rmv_logo").show();
         }
@@ -1930,7 +1924,11 @@ if (auth == undefined) {
           .prop("selected", true);
       }
     });
- });
+    }).fail(function () {
+      $(".loading").hide();
+      notiflix.Report.failure("Connection error","Store data was not loaded. Refresh to retry; no records have been reset.","OK");
+    });
+ }); 
 
   $("#rmv_logo").on("click", function () {
     $("#remove_logo").val("1");
@@ -1950,403 +1948,116 @@ if (auth == undefined) {
 }
 
 $.fn.print = function () {
-  printJS({ printable: receipt, type: "raw-html" });
+  printJS({ printable: DOMPurify.sanitize(receipt,{ALLOW_UNKNOWN_PROTOCOLS:true}), type: "raw-html" });
 };
 
 function loadTransactions() {
-  let tills = [];
-  let users = [];
-  let sales = 0;
-  let transact = 0;
-  let unique = 0;
-
-  sold_items = [];
-  sold = [];
-
-  let counter = 0;
-  let transaction_list = "";
-  let query = `by-date?start=${start_date}&end=${end_date}&user=${by_user}&status=${by_status}&till=${by_till}`;
-
-  $.get(api + query, function (transactions) {
-    if (transactions.length > 0) {
-      $("#transaction_list").empty();
-      $("#transactionList").DataTable().destroy();
-
-      allTransactions = [...transactions];
-
-      transactions.forEach((trans, index) => {
-        sales += parseFloat(trans.total);
-        transact++;
-
-        trans.items.forEach((item) => {
-          sold_items.push(item);
-        });
-
-        if (!tills.includes(trans.till)) {
-          tills.push(trans.till);
-        }
-
-        if (!users.includes(trans.user_id)) {
-          users.push(trans.user_id);
-        }
-
-        counter++;
-        transaction_list += `<tr>
-                                <td>${trans.order}</td>
-                                <td class="nobr">${moment(trans.date).format(
-                                  "DD-MMM-YYYY HH:mm:ss",
-                                )}</td>
-                                <td>${
-                                  validator.unescape(settings.symbol) + moneyFormat(trans.total)
-                                }</td>
-                                <td>${
-                                  trans.paid == ""
-                                    ? ""
-                                    : validator.unescape(settings.symbol) + moneyFormat(trans.paid)
-                                }</td>
-                                <td>${
-                                  trans.change
-                                    ? validator.unescape(settings.symbol) +
-                                      moneyFormat(
-                                        Math.abs(trans.change).toFixed(2),
-                                      )
-                                    : ""
-                                }</td>
-                                <td>${
-                                  trans.paid == ""
-                                    ? ""
-                                    : trans.payment_type
-                                }</td>
-                                <td>${trans.till}</td>
-                                <td>${trans.user}</td>
-                                <td>${
-                                  trans.paid == ""
-                                    ? '<button class="btn btn-dark"><i class="fa fa-search-plus"></i></button>'
-                                    : '<button onClick="$(this).viewTransaction(' +
-                                      index +
-                                      ')" class="btn btn-info"><i class="fa fa-search-plus"></i></button></td>'
-                                }</tr>
-                    `;
-
-        if (counter == transactions.length) {
-          $("#total_sales #counter").text(
-            validator.unescape(settings.symbol) + moneyFormat(parseFloat(sales).toFixed(2)),
-          );
-          $("#total_transactions #counter").text(transact);
-
-          const result = {};
-
-          for (const { product_name, price, quantity, id } of sold_items) {
-            if (!result[product_name]) result[product_name] = [];
-            result[product_name].push({ id, price, quantity });
-          }
-
-          for (item in result) {
-            let price = 0;
-            let quantity = 0;
-            let id = 0;
-
-            result[item].forEach((i) => {
-              id = i.id;
-              price = i.price;
-              quantity = quantity + parseInt(i.quantity);
-            });
-
-            sold.push({
-              id: id,
-              product: item,
-              qty: quantity,
-              price: price,
-            });
-          }
-
-          loadSoldProducts();
-
-          if (by_user == 0 && by_till == 0) {
-            userFilter(users);
-            tillFilter(tills);
-          }
-
-          $("#transaction_list").html(transaction_list);
-          $("#transactionList").DataTable({
-            order: [[1, "desc"]],
-            autoWidth: false,
-            info: true,
-            JQueryUI: true,
-            ordering: true,
-            paging: true,
-            dom: "Bfrtip",
-            buttons: ["csv", "excel", "pdf"],
-          });
-        }
-      });
-    } else {
-      notiflix.Report.warning(
-        "No data!",
-        "No transactions available within the selected criteria",
-        "Ok",
-      );
-    }
-  });
-}
-
-function sortDesc(a, b) {
-  if (a.qty > b.qty) {
-    return -1;
+  if (!settings) return;
+  const generation = ++ledgerGeneration;
+  if (ledgerRequest) ledgerRequest.abort();
+  const f = reportParams();
+  const sym = validator.unescape(settings.symbol);
+  const format = v => sym + Number(v).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2});
+  const clean = v => _.escape(String(v ?? ""));
+  function draw(transactions) {
+    if ($.fn.dataTable.isDataTable("#transactionList")) $("#transactionList").DataTable().destroy();
+    allTransactions = transactions;
+    const r = SalesReport.buildReport(transactions,allProducts,allCategories);
+    $("#total_sales #counter").text(format(r.summary.totalRevenue));
+    $("#total_transactions #counter").text(r.summary.totalTransactions);
+    $("#total_items #counter").text(r.summary.totalItemsSold);
+    $("#total_products #counter").text(r.products.length);
+    $("#product_sales").html(r.products.sort((a,b)=>b.totalQuantity-a.totalQuantity).map(p => {
+      const product = allProducts.find(i => String(i._id) === p.id);
+      return `<tr><td>${clean(validator.unescape(p.name))}</td><td>${p.totalQuantity}</td><td>${product && product.stock == 1 ? clean(product.quantity) : "N/A"}</td><td>${format(p.totalRevenue)}</td></tr>`;
+    }).join(""));
+    $("#transaction_list").html(transactions.map((t,i)=>`<tr>
+        <td>${clean(t.order)}</td><td class="nobr">${moment(t.date).format("DD-MMM-YYYY HH:mm:ss")}</td>
+        <td>${format(t.total)}</td><td>${t.paid === "" || t.paid == null ? "" : format(t.paid)}</td>
+        <td>${t.change === "" || t.change == null ? "" : format(Math.abs(Number(t.change)))}</td>
+        <td>${clean(t.payment_type)}</td><td>${clean(t.till)}</td><td>${clean(t.user)}</td>
+        <td><button onClick="$(this).viewTransaction(${i})" class="btn btn-info"><i class="fa fa-search-plus"></i></button></td></tr>`).join(""));
+    $("#transactionList").DataTable({order:[[1,"desc"]],autoWidth:false,info:true,ordering:true,paging:true,dom:"Bfrtip",buttons:["csv","excel","pdf"],language:{emptyTable:"No transactions within the selected criteria."}});
+    // Keep selectors stable even when current filters return no results.
+    const cashiers = new Map(allUsers.map(u=>[String(u._id),u.fullname]));
+    for (const t of transactions) cashiers.set(String(t.user_id),t.user || cashiers.get(String(t.user_id)) || "Unknown cashier");
+    const tills = new Set(transactions.map(t=>String(t.till)));
+    for (const o of $("#tills option").toArray()) if (o.value !== "0") tills.add(o.value);
+    if (String(by_till)!=="0") tills.add(String(by_till));
+    if (String(by_user)!=="0" && !cashiers.has(String(by_user))) cashiers.set(String(by_user),"Cashier "+by_user);
+    $("#users").empty().append($("<option>",{value:"0",text:"All"}));
+    for (const [id,name] of cashiers) $("#users").append($("<option>",{value:id,text:name}));
+    $("#users").val(String(by_user));
+    $("#tills").empty().append($("<option>",{value:"0",text:"All"}));
+    for (const till of tills) if (till !== "undefined" && till !== "0") $("#tills").append($("<option>",{value:till,text:till}));
+    $("#tills").val(String(by_till));
   }
-  if (a.qty < b.qty) {
-    return 1;
-  }
-  return 0;
-}
-
-function loadSoldProducts() {
-  sold.sort(sortDesc);
-
-  let counter = 0;
-  let sold_list = "";
-  let items = 0;
-  let products = 0;
-  $("#product_sales").empty();
-
-  sold.forEach((item, index) => {
-    items = items + parseInt(item.qty);
-    products++;
-
-    let product = allProducts.filter(function (selected) {
-      return selected._id == item.id;
-    });
-
-    counter++;
-
-    sold_list += `<tr>
-            <td>${item.product}</td>
-            <td>${item.qty}</td>
-            <td>${
-              product[0].stock == 1
-                ? product.length > 0
-                  ? product[0].quantity
-                  : ""
-                : "N/A"
-            }</td>
-            <td>${
-              validator.unescape(settings.symbol) +
-              moneyFormat((item.qty * parseFloat(item.price)).toFixed(2))
-            }</td>
-            </tr>`;
-
-    if (counter == sold.length) {
-      $("#total_items #counter").text(items);
-      $("#total_products #counter").text(products);
-      $("#product_sales").html(sold_list);
-    }
+  $("#ledger-status").text("Loading transactions…");
+  ledgerRequest = $.get(api+"by-date",f).done(function(transactions) {
+    if (generation !== ledgerGeneration) return;
+    draw(transactions);
+    $("#ledger-status").text(f.status == 0 ? "Unpaid orders — excluded from paid-sales Insights." : "");
+  }).fail(function(xhr,status) {
+    if (status === "abort" || generation !== ledgerGeneration) return;
+    draw([]);
+    $("#total_sales #counter,#total_transactions #counter,#total_items #counter,#total_products #counter").text("—");
+    $("#ledger-status").text("Could not load ledger. Return to Ledger or refresh to retry.");
   });
 }
-
-function userFilter(users) {
-  $("#users").empty();
-  $("#users").append(`<option value="0">All</option>`);
-
-  users.forEach((user) => {
-    let u = allUsers.filter(function (usr) {
-      return usr._id == user;
-    });
-
-    $("#users").append(`<option value="${user}">${u[0].fullname}</option>`);
-  });
+function makeReceipt(tx){
+ const r=tx.receipt_settings||settings||{}, sym=safe(plain(r.symbol)),fmt=n=>sym+Number(n||0).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});
+ const logo=imageURL(r.img),lines=(tx.items||tx.products||[]).map(i=>'<tr><td>'+safe(plain(i.product_name||i.name))+'</td><td>'+safe(i.quantity)+'</td><td class="text-right">'+fmt(i.price)+'</td></tr>').join("");
+ const old=!tx.receipt_settings,gross=old?Number(tx.subtotal||0)+Number(tx.discount||0):Number(tx.subtotal||0);
+ const row=(label,value)=>'<tr><td>'+label+'</td><td></td><td class="text-right">'+value+'</td></tr>';
+ const html='<div style="font-size:12px"><p style="text-align:center">'+(logo?'<img src="'+safe(logo)+'" style="max-width:50px"><br>':'')+'<strong>'+safe(plain(r.store))+'</strong><br>'+safe(plain(r.address_one))+'<br>'+safe(plain(r.address_two))+'<br>'+safe(plain(r.contact))+'</p><hr><p>'+(tx.kind==='refund'?'REFUND of '+safe(tx.refund_order):'Invoice: '+safe(tx.order))+'<br>Ref: '+safe(tx.ref_number||tx.order)+'<br>Customer: '+safe(tx.customer?.name||'Walk in customer')+'<br>Cashier: '+safe(tx.user)+'<br>Date: '+moment(tx.date).format('DD MMM YYYY HH:mm:ss')+(old?'<br>Legacy receipt: current store settings used where no snapshot exists.':'')+'</p><table width="100%"><thead><tr><th>Item</th><th>Qty</th><th>Unit price</th></tr></thead><tbody>'+lines+row('Subtotal',fmt(gross))+row('Discount',fmt(tx.discount))+row('VAT',fmt(tx.tax))+row('<b>Total</b>','<b>'+fmt(tx.total)+'</b>')+row('Paid',tx.paid===''?'':fmt(tx.paid))+row('Change',tx.change===''?'':fmt(tx.change))+row('Method',safe(tx.payment_type))+'</tbody></table><hr><p>'+safe(plain(r.footer))+'</p></div>';
+ return DOMPurify.sanitize(html,{ALLOW_UNKNOWN_PROTOCOLS:true});
 }
-
-function tillFilter(tills) {
-  $("#tills").empty();
-  $("#tills").append(`<option value="0">All</option>`);
-  tills.forEach((till) => {
-    $("#tills").append(`<option value="${till}">${till}</option>`);
-  });
-}
-
-$.fn.viewTransaction = function (index) {
-  transaction_index = index;
-
-  let discount = allTransactions[index].discount;
-  let customer =
-    allTransactions[index].customer == 0
-      ? "Walk in Customer"
-      : allTransactions[index].customer.username;
-  let refNumber =
-    allTransactions[index].ref_number != ""
-      ? allTransactions[index].ref_number
-      : allTransactions[index].order;
-  let orderNumber = allTransactions[index].order;
-  let paymentMethod = "";
-  let tax_row = "";
-  let items = "";
-  let products = allTransactions[index].items;
-
-  products.forEach((item) => {
-    items += `<tr><td>${item.product_name}</td><td>${
-      item.quantity
-    } </td><td class="text-right"> ${validator.unescape(settings.symbol)} ${moneyFormat(
-      Math.abs(item.price).toFixed(2),
-    )} </td></tr>`;
-  });
-
-  paymentMethod = allTransactions[index].payment_type;
- 
-
-  if (allTransactions[index].paid != "") {
-    payment = `<tr>
-                    <td>Paid</td>
-                    <td>:</td>
-                    <td class="text-right">${validator.unescape(settings.symbol)} ${moneyFormat(
-                      Math.abs(allTransactions[index].paid).toFixed(2),
-                    )}</td>
-                </tr>
-                <tr>
-                    <td>Change</td>
-                    <td>:</td>
-                    <td class="text-right">${validator.unescape(settings.symbol)} ${moneyFormat(
-                      Math.abs(allTransactions[index].change).toFixed(2),
-                    )}</td>
-                </tr>
-                <tr>
-                    <td>Method</td>
-                    <td>:</td>
-                    <td class="text-right">${paymentMethod}</td>
-                </tr>`;
-  }
-
-  if (settings.charge_tax) {
-    tax_row = `<tr>
-                <td>Vat(${validator.unescape(settings.percentage)})% </td>
-                <td>:</td>
-                <td class="text-right">${validator.unescape(settings.symbol)}${parseFloat(
-                  allTransactions[index].tax,
-                ).toFixed(2)}</td>
-            </tr>`;
-  }
-
-    logo = path.join(img_path, validator.unescape(settings.img));
-      
-      receipt = `<div style="font-size: 10px">                            
-        <p style="text-align: center;">
-        ${
-          checkFileExists(logo)
-            ? `<img style='max-width: 50px' src='${logo}' /><br>`
-            : ``
-        }
-            <span style="font-size: 22px;">${validator.unescape(settings.store)}</span> <br>
-            ${validator.unescape(settings.address_one)} <br>
-            ${validator.unescape(settings.address_two)} <br>
-            ${
-              validator.unescape(settings.contact) != "" ? "Tel: " + validator.unescape(settings.contact) + "<br>" : ""
-            } 
-            ${validator.unescape(settings.tax) != "" ? "Vat No: " + validator.unescape(settings.tax) + "<br>" : ""} 
-    </p>
-    <hr>
-    <left>
-        <p>
-        Invoice : ${orderNumber} <br>
-        Ref No : ${refNumber} <br>
-        Customer : ${
-          allTransactions[index].customer == 0
-            ? "Walk in Customer"
-            : allTransactions[index].customer.name
-        } <br>
-        Cashier : ${allTransactions[index].user} <br>
-        Date : ${moment(allTransactions[index].date).format(
-          "DD MMM YYYY HH:mm:ss",
-        )}<br>
-        </p>
-
-    </left>
-    <hr>
-    <table width="90%">
-        <thead>
-        <tr>
-            <th>Item</th>
-            <th>Qty</th>
-            <th class="text-right">Price</th>
-        </tr>
-        </thead>
-        <tbody>
-        ${items}                
-        <tr><td colspan="3"><hr></td></tr>
-        <tr>                        
-            <td><b>Subtotal</b></td>
-            <td>:</td>
-            <td class="text-right"><b>${validator.unescape(settings.symbol)}${moneyFormat(
-              allTransactions[index].subtotal,
-            )}</b></td>
-        </tr>
-        <tr>
-            <td>Discount</td>
-            <td>:</td>
-            <td class="text-right">${
-              discount > 0
-                ? validator.unescape(settings.symbol) +
-                  moneyFormat(
-                    parseFloat(allTransactions[index].discount).toFixed(2),
-                  )
-                : ""
-            }</td>
-        </tr>
-        
-        ${tax_row}
-    
-        <tr>
-            <td><h5>Total</h5></td>
-            <td><h5>:</h5></td>
-            <td class="text-right">
-                <h5>${validator.unescape(settings.symbol)}${moneyFormat(
-                  allTransactions[index].total,
-                )}</h5>
-            </td>
-        </tr>
-        ${payment == 0 ? "" : payment}
-        </tbody>
-        </table>
-        <br>
-        <hr>
-        <br>
-        <p style="text-align: center;">
-         ${validator.unescape(settings.footer)}
-         </p>
-        </div>`;
-
-        //prevent DOM XSS; allow windows paths in img src
-        receipt = DOMPurify.sanitize(receipt,{ ALLOW_UNKNOWN_PROTOCOLS: true });
-
-  $("#viewTransaction").html("");
-  $("#viewTransaction").html(receipt);
-
-  $("#orderModal").modal("show");
+$.fn.viewTransaction=function(index){
+ transaction_index=index;const tx=allTransactions[index];receipt=makeReceipt(tx);
+ $("#viewTransaction").html(receipt);$("#orderModal").modal("show");
+ $("#refund-panel").remove();
+ if(Number(user._id)===1&&Number(tx.status)===1&&tx.kind!=='refund'){
+   const panel=$("<div>",{id:"refund-panel",class:"form-group"});
+   $("<button>",{class:"btn btn-warning",text:"Refund sale"}).appendTo(panel).on("click",function(){
+     $(this).remove();
+     panel.append($("<label>",{text:"Reason for full refund"}),$("<input>",{class:"form-control",id:"refund-reason",maxlength:250,placeholder:"Required"}),$("<p>",{text:"Refund recorded only. Return money through the original payment method. No stock is returned automatically."}),$("<button>",{class:"btn btn-danger",text:"Confirm full refund"}).on("click",()=>{
+       const reason=$("#refund-reason").val();if(!reason.trim()){notiflix.Notify.failure("Enter a reason.");return}
+       notiflix.Confirm.show("Confirm refund","Record a full reversal? This cannot be undone.","Refund","Cancel",()=>$.ajax({url:api+"refund",method:"POST",contentType:"application/json",data:JSON.stringify({orderId:tx._id,reason,restock:false}),success:()=>{$("#orderModal").modal("hide");loadTransactions();notiflix.Notify.success("Refund recorded.")}}));
+     }));
+   });panel.insertBefore($("#viewTransaction"));
+ }
 };
-
 $("#status").on("change", function () {
   by_status = $(this).find("option:selected").val();
-  loadTransactions();
+  saveReport(); loadTransactions();
 });
 
 $("#tills").on("change", function () {
   by_till = $(this).find("option:selected").val();
-  loadTransactions();
+  saveReport(); loadTransactions();
 });
 
 $("#users").on("change", function () {
   by_user = $(this).find("option:selected").val();
-  loadTransactions();
+  saveReport(); loadTransactions();
 });
 
 $("#reportrange").on("apply.daterangepicker", function (ev, picker) {
   start = picker.startDate.format("DD MMM YYYY hh:mm A");
   end = picker.endDate.format("DD MMM YYYY hh:mm A");
 
-  start_date = picker.startDate.toDate().toJSON();
-  end_date = picker.endDate.toDate().toJSON();
-
-  loadTransactions();
+  start_date = picker.startDate.format("YYYY-MM-DD");
+  end_date = picker.endDate.format("YYYY-MM-DD");
+  saveReport(); loadTransactions();
 });
 
+function showPasswordChange(data,current){
+  $("#account").hide();const box=$("<form>",{id:"change-initial-password"}).append($("<p>",{class:"pos-submit-label",text:"Set a new administrator password before continuing."}),$("<input>",{type:"password",class:"pos-input",id:"initial-new",placeholder:"New password (minimum 8 characters)",autocomplete:"new-password",required:true}),$("<input>",{type:"password",class:"pos-input",id:"initial-confirm",placeholder:"Repeat new password",autocomplete:"new-password",required:true}),$("<button>",{type:"submit",class:"btn btn-primary",text:"Save password and sign in"}));
+  $("#account").after(box);box.on("submit",e=>{e.preventDefault();const password=$("#initial-new").val(),confirm=$("#initial-confirm").val();if(password.length<8||password!==confirm){window.posLoginError("Enter matching passwords of at least 8 characters.");return}
+   box.find("button").prop("disabled",true);
+   $.ajax({url:api+"users/password",type:"POST",headers:{Authorization:"Bearer "+data.token},contentType:"application/json",data:JSON.stringify({current,password,confirm}),success:r=>{storage.set("auth",{token:r.token});const {token,...profile}=r;storage.set("user",profile);bridge.reload()},error:xhr=>{window.posLoginError(xhr.responseJSON?.error||"Password change failed.");box.find("button").prop("disabled",false)}});
+  });
+}
 function authenticate() {
   $(".loading").hide();
   $("body").attr("class", "login-page");
@@ -2372,8 +2083,8 @@ $("body").on("submit", "#account", function (e) {
       processData: false,
       success: function (data) {
         if (data.auth === true) {
-          storage.set("auth", { auth: true });
-          storage.set("user", data);
+          if(data.mustChangePassword){showPasswordChange(data,formData.password);return}
+          storage.set("auth", {token:data.token});const {token,...profile}=data;storage.set("user",profile);
           // Fade in the transition overlay first, then reload — hides the stutter
           var overlay = document.getElementById("pos-transition-overlay");
           if (overlay) {
@@ -2423,5 +2134,5 @@ $("#quit").on("click", function () {
 });
 
 ipcRenderer.on("click-element", (event, elementId) => {
-  document.getElementById(elementId).click();
+  if(elementId==="backup"||elementId==="restore"){bridge.maintenance(elementId);return}document.getElementById(elementId)?.click();
 });

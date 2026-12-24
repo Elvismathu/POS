@@ -8,7 +8,7 @@
   const $ = window.$;
   if (!$) return;
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  const base = () => 'http://localhost:' + ((window.process && process.env && process.env.PORT) || 4000) + '/api/sync';
+  const base = () => 'http://localhost:' + window.POSBridge.environment().port + '/api/sync';
   const call = (method, path, body) => new Promise((resolve, reject) => {
     $.ajax({ url: base() + path, method, contentType: 'application/json', data: body ? JSON.stringify(body) : undefined, dataType: 'json' })
       .done(resolve).fail((x) => reject(new Error((x.responseJSON && x.responseJSON.error) || 'Could not reach the Link service.')));

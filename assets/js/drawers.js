@@ -25,7 +25,7 @@
     },
     chip(cat) {
       const l = this.look(cat._id);
-      return '<span class="cat-chip">' + this.ico(l.icon, l.color) + '<span>' + cat.name + '</span></span>';
+      return '<span class="cat-chip">' + this.ico(l.icon, l.color) + '<span>' + esc(cat.name) + '</span></span>';
     },
     catLabel(id) {
       const c = this.byId(id);
@@ -49,11 +49,11 @@
         ? '<img src="' + esc(o.img) + '" alt="">'
         : MI.svg(l.icon);
       const chips = (o.expired ? '<span class="chip chip-bad">Expired</span>' : (o.daysLeft > 0 && o.daysLeft <= 30 ? '<span class="chip chip-warn">' + o.daysLeft + ' d left</span>' : ''));
-      return '<div class="box blister tone-' + l.color + ' st-' + status + (o.expired ? ' is-expired' : '') + '" data-id="' + item._id + '" data-qty="' + q + '" data-stock="' + item.stock + '" data-cat="' + esc(item.category) + '" title="' + esc(item.name) + '">' +
+      return '<div class="box blister tone-' + l.color + ' st-' + status + (o.expired ? ' is-expired' : '') + '" data-id="' + esc(item._id) + '" data-qty="' + q + '" data-stock="' + esc(item.stock) + '" data-cat="' + esc(item.category) + '" title="' + esc(item.name) + '">' +
         '<div class="cavity' + (o.customImg ? ' has-img' : '') + '">' + media + '</div>' +
-        '<div class="b-body"><div class="name">' + item.name + '</div>' +
+        '<div class="b-body"><div class="name">' + esc(root.validator?root.validator.unescape(String(item.name||'')):item.name) + '</div>' +
         '<div class="b-meta"><span class="sku">' + esc(item.barcode || item._id) + '</span>' + chips + '</div></div>' +
-        '<div class="b-foot"><b class="b-price">' + o.price + '</b>' +
+        '<div class="b-foot"><b class="b-price">' + esc(o.price) + '</b>' +
         (tracked ? '<span class="pips" title="' + q + ' in stock">' + pips + '</span><span class="b-qty">' + q + '</span>' : '<span class="b-qty b-na">No count</span>') +
         '</div></div>';
     },
@@ -67,7 +67,7 @@
       let h = '<button type="button" class="drawer' + (this.active === '0' ? ' active' : '') + '" data-cat="0" role="tab">' + this.ico('cross', 'slate') + '<span class="drawer-name">All</span><b>' + this.products.length + '</b></button>';
       this.cats.forEach((c) => {
         const l = this.look(c._id);
-        h += '<button type="button" class="drawer tone-' + l.color + (String(this.active) === String(c._id) ? ' active' : '') + '" data-cat="' + c._id + '" role="tab">' + this.ico(l.icon, l.color) + '<span class="drawer-name">' + c.name + '</span><b>' + (counts[String(c._id)] || 0) + '</b></button>';
+        h += '<button type="button" class="drawer tone-' + l.color + (String(this.active) === String(c._id) ? ' active' : '') + '" data-cat="' + esc(c._id) + '" role="tab">' + this.ico(l.icon, l.color) + '<span class="drawer-name">' + esc(c.name) + '</span><b>' + (counts[String(c._id)] || 0) + '</b></button>';
       });
       document.getElementById('drawer-strip').innerHTML = h;
     },

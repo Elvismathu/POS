@@ -29,6 +29,7 @@ function stores() {
   }
 
   const dir = path.join(appData, appName, 'server', 'databases');
+  require('fs').mkdirSync(path.join(appData,appName,'uploads'),{recursive:true});
 
   function make(name) {
     return new Datastore({ filename: path.join(dir, name), autoload: true });
@@ -44,6 +45,7 @@ function stores() {
     // used by the POS Link replication layer (sync/replica.js)
     stockmoves:   make('stockmoves.db'),
     tombstones:   make('tombstones.db'),
+    checkoutJournal:make('checkout-journal.db'),
   };
 
   return _stores;
@@ -75,7 +77,7 @@ function _reset(callback0) {
   const callback = function (e) { replica.setSuppress(false); callback0(e); };
   const s = stores();
   const bcrypt = require('bcryptjs');
-  let pending = 5; // non-users stores to wipe
+  let pending = 8; // non-users stores to wipe
 
   function done(err) {
     if (err) return callback(err);
@@ -90,7 +92,9 @@ function _reset(callback0) {
       password: hashedPassword,
       name: 'Administrator',
       role: 'admin',
+      mustChangePassword:true,
       fullname: 'Administrator',
+      perm_products:1,perm_categories:1,perm_transactions:1,perm_users:1,perm_settings:1,status:"",
       permissions: {
         sales: true, inventory: true, reports: true, settings: true, users: true
       },
@@ -110,4 +114,7 @@ function _reset(callback0) {
   s.customers.remove({},    { multi: true }, done);
   s.categories.remove({},   { multi: true }, done);
   s.settings.remove({},     { multi: true }, done);
+  s.stockmoves.remove({},   { multi: true }, done);
+  s.tombstones.remove({},   { multi: true }, done);
+  s.checkoutJournal.remove({}, {multi:true},done);
 }

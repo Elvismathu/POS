@@ -4,7 +4,7 @@
 
 | Requirement | Version | Download |
 |---|---|---|
-| **Node.js** | 18 or later | https://nodejs.org/en/download |
+| **Node.js** | 20 or later | https://nodejs.org/en/download |
 | **Windows** | 10 / 11 | — |
 
 ---
@@ -20,7 +20,7 @@
    - Open the output folder automatically
 4. Your installer will be at:
    ```
-   dist\POS-Setup-1.5.1.exe
+   dist\POS-Setup-1.6.2.exe
    ```
 
 ---
@@ -30,7 +30,7 @@
 Open a terminal inside the project folder and run:
 
 ```bat
-npm install --legacy-peer-deps
+npm ci --legacy-peer-deps
 npm run build:win
 ```
 
@@ -60,7 +60,7 @@ The installer appears in the `dist\` folder.
 
 **`node-gyp` / native module errors**
 ```
-npm install --legacy-peer-deps --ignore-scripts
+npm ci --legacy-peer-deps --ignore-scripts
 npm run build:win
 ```
 
@@ -68,7 +68,7 @@ npm run build:win
 Run the terminal as Administrator.
 
 **Antivirus blocks the build**
-Temporarily disable real-time protection during the build — Electron packagers write many small files quickly and some AV products flag this.
+Keep real-time protection enabled. Review the detected item and verify package sources before retrying.
 
 **Output folder**
 - `dist\` — electron-builder output

@@ -24,16 +24,24 @@ function start(name, linkPort) {
     p.on('exit', (c) => reject(new Error(name + ' exited ' + c)));
   });
 }
+async function signIn(n){
+ await fetch(n.api+'/api/users/check');
+ const login=async(password)=>(await fetch(n.api+'/api/users/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username:'admin',password})})).json();
+ let d=await login('SyntheticAdmin123');
+ if(!d.auth){d=await login('admin');assert(d.auth);const r=await fetch(n.api+'/api/users/password',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+d.token},body:JSON.stringify({current:'admin',password:'SyntheticAdmin123',confirm:'SyntheticAdmin123'})});assert.equal(r.status,200);d=await r.json()}
+ n.token=d.token;
+}
 const j = async (n, method, url, body) => {
-  const r = await fetch(n.api + url, { method, headers: body ? { 'Content-Type': 'application/json' } : {}, body: body ? JSON.stringify(body) : undefined });
+  if(!n.token)await signIn(n);
+  const r = await fetch(n.api + url, { method, headers: {Authorization:'Bearer '+n.token,...(body?{'Content-Type':'application/json'}:{})}, body: body ? JSON.stringify(body) : undefined });
   const t = await r.text(); let v; try { v = JSON.parse(t); } catch (_) { v = t; }
   if (!r.ok) throw Object.assign(new Error(typeof v === 'object' && v.error ? v.error : t), { status: r.status });
   return v;
 };
 async function addProduct(n, f) {
-  const fd = new FormData();
+  if(!n.token)await signIn(n);const fd = new FormData();
   Object.entries(f).forEach(([k, v]) => fd.append(k, v));
-  const r = await fetch(n.api + '/api/inventory/product', { method: 'POST', body: fd });
+  const r = await fetch(n.api + '/api/inventory/product', { method: 'POST', headers:{Authorization:'Bearer '+n.token},body: fd });
   assert.strictEqual(r.status, 200);
 }
 const products = (n) => j(n, 'GET', '/api/inventory/products');
@@ -43,7 +51,7 @@ async function waitFor(fn, what, ms = 25000) {
   throw new Error('Timed out waiting for: ' + what + (last ? ' (' + last.message + ')' : ''));
 }
 const form = (o) => Object.assign({ id: '', img: '', remove: '', category: '0', barcode: '111', price: '10', expirationDate: '01-Jan-2030', quantity: '50', minStock: '5', name: 'X' }, o);
-const tx = (id, till, items) => ({ _id: id, order: id, ref_number: '', discount: 0, customer: 0, status: 1, subtotal: 100, tax: 0, order_type: 1, items, date: new Date().toISOString(), payment_type: 'Cash', payment_info: '', total: 100, paid: 100, change: 0, till, user: 'admin', user_id: 1 });
+const tx = (id, till, items) => ({ _id: id, order: id, ref_number: '', discount: 0, customer: 0, status: 1, checkout_token:'link-test-'+id+'-'+till,subtotal: items.reduce((s,i)=>s+i.price*i.quantity,0), tax: 0, order_type: 1, items, date: new Date().toISOString(), payment_type: 'Cash', payment_info: '', total: items.reduce((s,i)=>s+i.price*i.quantity,0), paid: items.reduce((s,i)=>s+i.price*i.quantity,0), change: 0, till, user: 'admin', user_id: 1 });
 
 (async () => {
   console.log('POS Link integration test');
@@ -51,6 +59,7 @@ const tx = (id, till, items) => ({ _id: id, order: id, ref_number: '', discount:
   try {
     await j(A, 'POST', '/api/sync/enable', { enabled: true });
     await j(B, 'POST', '/api/sync/enable', { enabled: true });
+    await j(B,'POST','/api/settings/till',{till:2});
     // pre-existing data on A (before linking)
     await j(A, 'POST', '/api/categories/category', { name: 'Antibiotics', icon: 'capsule', color: 'cobalt' });
     await addProduct(A, form({ name: 'Amoxicillin 500mg', barcode: '9001', quantity: '100', price: '250' }));
@@ -88,7 +97,7 @@ const tx = (id, till, items) => ({ _id: id, order: id, ref_number: '', discount:
     const base = Math.floor(Date.now() / 1000);
     await Promise.all([
       j(A, 'POST', '/api/new', tx(base, 1, [{ id: pa._id, product_name: 'Amoxicillin 500mg', price: 250, quantity: 2 }])),
-      j(B, 'POST', '/api/new', tx(base, 1, [{ id: pb._id, product_name: 'Amoxicillin 500mg', price: 250, quantity: 3 }])),
+      j(B, 'POST', '/api/new', tx(base, 2, [{ id: pb._id, product_name: 'Amoxicillin 500mg', price: 250, quantity: 3 }])),
     ]);
     await waitFor(async () => {
       const [x, y] = await Promise.all([products(A), products(B)]);
@@ -105,7 +114,7 @@ const tx = (id, till, items) => ({ _id: id, order: id, ref_number: '', discount:
     // edits and deletes
     const full = (await products(A)).find((p) => p.name === 'Paracetamol 500mg');
     await addProduct(A, form({ id: String(full._id), name: 'Paracetamol 500mg', barcode: '9002', price: '15', quantity: String(full.quantity), category: String(full.category) }));
-    await waitFor(async () => (await products(B)).find((p) => p.name === 'Paracetamol 500mg' && String(p.price) === '15'), 'price edit to reach B');
+    await waitFor(async () => (await products(B)).find((p) => p.name === 'Paracetamol 500mg' && Number(p.price) === 15), 'price edit to reach B');
     ok('edits propagate');
     const del = (await products(B)).find((p) => p.name === 'Paracetamol 500mg');
     await j(B, 'DELETE', '/api/inventory/product/' + del._id);
@@ -115,7 +124,7 @@ const tx = (id, till, items) => ({ _id: id, order: id, ref_number: '', discount:
     // offline work then reconnect
     await j(B, 'POST', '/api/sync/enable', { enabled: false });
     const q0 = (await products(A)).find((p) => p.name === 'Amoxicillin 500mg');
-    await j(A, 'POST', '/api/new', tx(base + 100, 1, [{ id: q0._id, product_name: 'a', price: 1, quantity: 5 }]));
+    await j(A, 'POST', '/api/new', tx(base + 100, 1, [{ id: q0._id, product_name: 'a', price: Number(q0.price), quantity: 5 }]));
     await j(B, 'POST', '/api/customers/customer', { name: 'Wanjiru', phone: '0700', email: '', address: '' });
     await sleep(1500);
     assert.strictEqual((await j(A, 'GET', '/api/customers/all')).length, 0);
@@ -126,10 +135,10 @@ const tx = (id, till, items) => ({ _id: id, order: id, ref_number: '', discount:
 
     // restart survives
     A.proc.kill(); await sleep(500);
-    const A2 = await start('A', 47341); A.api = A2.api; A.proc = A2.proc;
+    const A2 = await start('A', 47341); A.api = A2.api; A.proc = A2.proc; A.token = null;
     const q = Number((await products(A)).find((p) => p.name === 'Amoxicillin 500mg').quantity);
     assert.strictEqual(q, 90);
-    await j(B, 'POST', '/api/new', tx(base + 200, 1, [{ id: (await products(B)).find((p) => p.name === 'Amoxicillin 500mg')._id, product_name: 'a', price: 1, quantity: 1 }]));
+    await j(B, 'POST', '/api/new', tx(base + 200, 2, [{ id: (await products(B)).find((p) => p.name === 'Amoxicillin 500mg')._id, product_name: 'a', price: Number((await products(B)).find(p=>p.name==='Amoxicillin 500mg').price), quantity: 1 }]));
     await waitFor(async () => Number((await products(A)).find((p) => p.name === 'Amoxicillin 500mg').quantity) === 89, 'link resumes after restart');
     ok('link and ledger survive an app restart');
 

@@ -149,7 +149,7 @@ function attach(stores, origin) {
   }
   for (const c of ['stockmoves', 'tombstones']) stores[c].ensureIndex({ fieldName: '_seq' });
   stores.stockmoves.ensureIndex({ fieldName: 'pg' });
-  ctx.ready = migrate().then(reconcile);
+  ctx.ready = migrate().then(async()=>{for(const m of await stores.stockmoves.findAsync({a:false}))await applyMove(m);await reconcile();});
   return ctx.ready;
 }
 
@@ -219,7 +219,7 @@ async function exportSince(since, limit, policy, peerId) {
   const tombs = await stores.tombstones.findAsync({ _seq: { $gt: since } }).sort({ _seq: 1 }).limit(limit);
   for (const d of tombs) if (policy[d.c]) items.push({ seq: d._seq, skip: d._src === peerId, kind: 'del', d });
   if (policy.inventory) {
-    const mv = await stores.stockmoves.findAsync({ _seq: { $gt: since } }).sort({ _seq: 1 }).limit(limit);
+    const mv = await stores.stockmoves.findAsync({ _seq: { $gt: since },a:true }).sort({ _seq: 1 }).limit(limit);
     for (const d of mv) items.push({ seq: d._seq, skip: d._src === peerId, kind: 'mv', d });
   }
   items.sort((a, b) => a.seq - b.seq);
@@ -238,7 +238,7 @@ async function exportSince(since, limit, policy, peerId) {
     else {
       const doc = JSON.parse(JSON.stringify(d));
       META.forEach((k) => delete doc[k]);
-      if (it.c === 'inventory') delete doc.quantity;
+      if (it.c === 'inventory') {delete doc.quantity;delete doc._localAppliedMoves;}
       for (const r of REFS[it.c] || []) {
         const m = maps[r.c];
         walk(doc, r.p, (v) => m.get(String(v)) || 'x:' + r.c + ':' + v);
@@ -259,9 +259,29 @@ function withLock(fn) {
 async function applyMove(move) {
   const prod = await ctx.raw.inventory.findOne({ _gid: move.pg });
   if (!prod) return false;
-  await ctx.raw.inventory.update({ _id: prod._id }, { $inc: { quantity: move.d } }, {});
-  await ctx.stores.stockmoves.updateAsync({ _id: move._id }, { $set: { a: true } }, {});
+  // The quantity and idempotency marker share one atomic NeDB document write.
+  if (!(prod._localAppliedMoves || []).includes(move._id)) {
+    await ctx.raw.inventory.update({_id:prod._id},{$inc:{quantity:move.d},$addToSet:{_localAppliedMoves:move._id}},{});
+  }
+  await ctx.stores.stockmoves.updateAsync({_id:move._id},{$set:{a:true,_seq:hlc.now()}},{});
+  await ctx.raw.inventory.update({_id:prod._id},{$pull:{_localAppliedMoves:move._id}},{});
   return true;
+}
+async function checkoutMovement(id,delta,token) {
+  if(!ctx)throw new Error('Replication storage not initialized');
+  return withLock(async()=>{
+    const prod=await ctx.raw.inventory.findOne({_id:{$in:[String(id),Number(id)]}});
+    if(!prod)throw new Error('Product missing while recovering checkout');
+    const key='sale-'+require('crypto').createHash('sha256').update(ctx.origin+'|'+token+'|'+prod._gid).digest('hex');
+    let m=await ctx.stores.stockmoves.findOneAsync({_id:key});
+    if(!m){
+      const t=hlc.now();m={_id:key,pg:prod._gid,d:delta,t,o:ctx.origin,a:false,k:'checkout',_seq:t,_src:null};
+      await ctx.stores.stockmoves.insertAsync(m);
+    }
+    if(m.d!==delta)throw new Error('Checkout stock movement conflict');
+    if(!m.a&&!await applyMove(m))throw new Error('Unable to apply checkout stock movement');
+    notify();
+  });
 }
 async function applyPending(gid) {
   const pend = await ctx.stores.stockmoves.findAsync({ pg: gid, a: false });
@@ -313,7 +333,7 @@ async function importRecords(records, peerId, policy) {
         if (local) {
           if (r.t > local._ts || (r.t === local._ts && r.o > local._origin)) {
             const upd = Object.assign(doc, meta);
-            if (r.c === 'inventory') upd.quantity = num(local.quantity);
+            if (r.c === 'inventory') {upd.quantity = num(local.quantity);upd._localAppliedMoves=local._localAppliedMoves||[];}
             await raw[r.c].update({ _id: local._id }, upd, {});
             out = 'ok';
           }
@@ -325,7 +345,7 @@ async function importRecords(records, peerId, policy) {
             while (await raw[r.c].findOne({ _id: id })) id = typeof id === 'number' ? id + 1 : id + '_';
             nd._id = id;
           }
-          if (r.c === 'inventory') nd.quantity = 0;
+          if (r.c === 'inventory') {nd.quantity = 0;delete nd._localAppliedMoves;}
           await raw[r.c].insert(nd);
           dirty = true;
           out = 'ok';
@@ -349,4 +369,4 @@ function onChange(fn) { ctx.listeners.push(fn); }
 function setSuppress(v) { if (ctx) ctx.suppressTombstones = !!v; }
 function getCtx() { return ctx; }
 
-module.exports = { attach, exportSince, importRecords, reconcile, onChange, setSuppress, getCtx, COLLS };
+module.exports = { checkoutMovement, attach, exportSince:(...args)=>require('../api/common').locked(()=>exportSince(...args)), importRecords:(...args)=>require('../api/common').locked(()=>importRecords(...args)), reconcile, onChange, setSuppress, getCtx, COLLS };

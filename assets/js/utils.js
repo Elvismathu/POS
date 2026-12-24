@@ -75,7 +75,7 @@ const getFileHash = (filePath) => {
 
 const filterFile = (req, file, callback) => {
     try {
-      const isValidFile = checkFileType(file.mimetype, validFileTypes);
+      const isValidFile = checkFileType(file.mimetype, ["image/jpeg","image/jpg","image/png","image/webp"]);
       if (isValidFile) {
         return callback(null, true);
       } else {
@@ -107,5 +107,6 @@ module.exports = {
   daysToExpire,
   checkFileExists,
   checkFileType,
+  filterFile,
   setContentSecurityPolicy
 };

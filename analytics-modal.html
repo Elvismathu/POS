@@ -45,9 +45,10 @@
           </div>
         </div>
 
+        <p id="analytics-scope" class="text-muted"></p>
         <!-- ── Status bar (replaces endless spinner) ──────────────── -->
         <div id="analytics-status" class="analytics-status" style="display:none;">
-          <i class="fa fa-circle-o-notch fa-spin"></i> <span id="analytics-status-text">Loading…</span>
+          <i class="fa fa-info-circle"></i> <span id="analytics-status-text">Loading…</span>
         </div>
 
         <!-- ── KPI summary cards ───────────────────────────────────── -->
@@ -318,14 +319,16 @@
 .analytics-card-head select { margin-left: auto; }
 .analytics-card-body { padding: 14px; }
 
-.analytics-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-.analytics-grid-3-1 { display: grid; grid-template-columns: 3fr 1fr; gap: 12px; }
+.analytics-grid-2 { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 12px; }
+.analytics-grid-3-1 { display: grid; grid-template-columns: minmax(0,3fr) minmax(0,1fr); gap: 12px; }
 @media (max-width: 900px) {
   .analytics-grid-2, .analytics-grid-3-1 { grid-template-columns: 1fr; }
 }
 .m-b-16 { margin-bottom: 14px; }
 
-.analytics-chart-wrap { position: relative; height: 280px; }
+.analytics-card { min-width:0; }
+.analytics-chart-wrap { position: relative; height: 280px; min-width:0; }
+.analytics-chart-wrap canvas { display:block; max-width:100%; }
 .analytics-chart-tall  { height: 320px; }
 .analytics-chart-empty {
   position: absolute; inset: 0;
