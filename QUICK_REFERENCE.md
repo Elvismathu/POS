@@ -38,11 +38,13 @@ A handy one-page reference for everyday use.
 | Remove an item | Click the × next to it in the cart |
 | Change quantity | Edit the quantity field in the cart |
 | Hold an order | Click **Hold** — resume it later from the Orders button |
-| Process payment | Click **Pay**, select Cash or Card, verify amount, click **Confirm** |
-| Refund | Open a paid sale from Ledger and record a full refund with reason; no automatic card refund or stock return |
+| Process payment | Click **Pay**, select Cash or M-PESA, verify funds received, click **Confirm**. M-PESA uses the exact total; optionally enter the receipt code. |
+| Refund | Open a paid sale from Ledger and record a full refund with reason; no automatic payment refund or stock return |
 | Print receipt | Automatically prompted after payment |
 
 ---
+
+**M-PESA:** The cashier must check the merchant account for the received payment. POS does not initiate or verify it. Do not enter any PIN or phone number in the receipt-code field. Older Card sales remain in history.
 
 ## Analytics Dashboard
 

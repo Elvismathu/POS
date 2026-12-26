@@ -96,7 +96,7 @@ test('security, checkout, stock, customer, settings and restore regression',asyn
    let held=tx({status:0,paid:'',customer:{id:customer._id,name:'Untrusted'}});
    assert.equal((await post('/api/new',held)).code,200);
    assert.equal((await get('/api/customer-orders')).data[0].customer.name,'Renamed Customer');
-   held={...held,status:1,paid:100,checkout_token:'complete-'+held._id};assert.equal((await req('PUT','/api/new',held)).code,200);
+   held={...held,status:1,paid:100,payment_type:'M-PESA',payment_info:'HOLDMPESA1',checkout_token:'complete-'+held._id};const heldResult=await req('PUT','/api/new',held);assert.equal(heldResult.code,200);assert.equal(heldResult.data.payment_type,'M-PESA');assert.equal(heldResult.data.payment_info,'HOLDMPESA1');
    assert.equal((await get('/api/customer-orders')).data.length,0);
  });
  await t.test('failed inventory movement is durable and recovered exactly once',async()=>{
@@ -124,6 +124,30 @@ test('security, checkout, stock, customer, settings and restore regression',asyn
    assert.equal((await post('/api/refund',{orderId:sale._id,reason:'Duplicate'})).code,409);
    const ledger=(await get('/api/by-date?status=1')).data,dashboard=(await get('/analytics/dashboard')).data;
    assert.equal(Number(dashboard.summary.totalRevenue),ledger.reduce((s,r)=>s+Number(r.total),0));assert.equal(ledger.filter(r=>r.kind==='refund').length,1);
+ });
+ await t.test('M-PESA exact tender, optional reference, history and stock integrity',async()=>{
+   const before=Number((await db.inventory.findOneAsync({_id:p._id})).quantity);
+   const mpesa=tx({payment_type:'M-PESA',payment_info:' testmpesa01 '});
+   for(const invalid of [{payment_type:'Card'},{paid:99},{paid:101},{payment_info:'1234'},{payment_info:'0712345678'},{payment_info:'test code'},{payment_info:'a'.repeat(33)}]){
+     assert.equal((await post('/api/new',{...mpesa,...invalid})).code,400);
+   }
+   assert.equal(Number((await db.inventory.findOneAsync({_id:p._id})).quantity),before);
+   const result=await post('/api/new',mpesa);assert.equal(result.code,200);assert.equal(result.data.payment_type,'M-PESA');
+   assert.equal(result.data.payment_info,'TESTMPESA01');assert.equal(result.data.paid,'100.00');assert.equal(result.data.change,'0.00');
+   assert.equal((await post('/api/new',mpesa)).code,200);assert.equal(Number((await db.inventory.findOneAsync({_id:p._id})).quantity),before-1);
+   const optional=await post('/api/new',tx({payment_type:'M-PESA',payment_info:''}));assert.equal(optional.code,200);assert.equal(optional.data.payment_info,'');
+   const cash=await post('/api/new',tx({paid:150,payment_info:'STALECODE1'}));assert.equal(cash.code,200);assert.equal(cash.data.payment_type,'Cash');assert.equal(cash.data.payment_info,'');assert.equal(cash.data.change,'50.00');
+   const legacy={...result.data,_id:987654321,order:987654321,checkout_token:'legacy-card-retry',payment_type:'Card',payment_info:'OLD-REFERENCE'};
+   for(const k of ['_gid','_origin','_ts','_seq','_src'])delete legacy[k];
+   await db.transactions.insertAsync(legacy);
+   assert.equal((await get('/api/'+legacy._id)).data.payment_type,'Card');
+   assert.equal((await post('/api/new',legacy)).data.payment_type,'Card');
+   assert.equal((await get('/api/'+legacy._id)).data.payment_info,'OLD-REFERENCE');
+   const ledger=(await get('/api/by-date?status=1')).data;assert(ledger.some(t=>t.payment_type==='Card'));assert(ledger.some(t=>t.payment_type==='M-PESA'&&t.payment_info==='TESTMPESA01'));
+   const dashboard=(await get('/analytics/dashboard')).data;assert.equal(Number(dashboard.summary.totalRevenue),ledger.reduce((sum,t)=>sum+Number(t.total),0));
+   const refund=await post('/api/refund',{orderId:mpesa._id,reason:'Synthetic M-PESA refund',restock:false});assert.equal(refund.code,200);
+   assert.equal((await get('/api/'+mpesa._id)).data.payment_type,'M-PESA');
+   assert.equal((await get('/api/'+refund.data.id)).data.payment_type,'Refund');
  });
  await t.test('authenticated full backup and staged replacement of old files',async()=>{
    assert.equal((await post('/system/backup',{},'')).code,401);

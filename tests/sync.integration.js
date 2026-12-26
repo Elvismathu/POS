@@ -97,7 +97,7 @@ const tx = (id, till, items) => ({ _id: id, order: id, ref_number: '', discount:
     const base = Math.floor(Date.now() / 1000);
     await Promise.all([
       j(A, 'POST', '/api/new', tx(base, 1, [{ id: pa._id, product_name: 'Amoxicillin 500mg', price: 250, quantity: 2 }])),
-      j(B, 'POST', '/api/new', tx(base, 2, [{ id: pb._id, product_name: 'Amoxicillin 500mg', price: 250, quantity: 3 }])),
+      j(B, 'POST', '/api/new', {...tx(base, 2, [{ id: pb._id, product_name: 'Amoxicillin 500mg', price: 250, quantity: 3 }]),payment_type:'M-PESA',payment_info:'SYNCLINK01'}),
     ]);
     await waitFor(async () => {
       const [x, y] = await Promise.all([products(A), products(B)]);
@@ -110,6 +110,12 @@ const tx = (id, till, items) => ({ _id: id, order: id, ref_number: '', discount:
     assert.ok(txs.every((t) => txs.filter((u) => u.items[0].quantity === t.items[0].quantity).length === 1));
     for (const t of await j(A, 'GET', '/api/all')) assert.ok(t.items[0].id === pa._id, 'item references the local product');
     ok('two sales with the same order id (same second) are both kept, item references remapped');
+    for(const tills of [A,B]){
+      const history=await j(tills,'GET','/api/all');
+      assert.ok(history.some(t=>t.payment_type==='Cash'));
+      assert.ok(history.some(t=>t.payment_type==='M-PESA'&&t.payment_info==='SYNCLINK01'&&Number(t.change)===0));
+    }
+    ok('M-PESA method and receipt code survive replication alongside cash');
 
     // edits and deletes
     const full = (await products(A)).find((p) => p.name === 'Paracetamol 500mg');

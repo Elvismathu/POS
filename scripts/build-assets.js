@@ -58,7 +58,7 @@ fs.writeFileSync(path.join(cssOut, 'bundle.min.css'), cssText);
 
 // Keep vendor UMD browser globals and wrap the old CommonJS modules locally.
 let jsText=js.map(f=>fs.readFileSync(path.join(root,f),'utf8')).join(';\n');
-for(const [file,global] of [['shared/sales-report.js','POSSalesReport'],['shared/workspace-state.js','POSWorkspace']]){
+for(const [file,global] of [['shared/sales-report.js','POSSalesReport'],['shared/workspace-state.js','POSWorkspace'],['shared/payment-methods.js','POSPaymentMethods']]){
   jsText+=';\n(function(){var module={exports:{}};'+fs.readFileSync(path.join(root,file),'utf8')+'\nwindow.'+global+'=module.exports;})();\n';
 }
 for(const file of ['assets/js/renderer-utils.js','assets/js/pos.js','assets/js/product-filter.js','assets/js/checkout.js']){

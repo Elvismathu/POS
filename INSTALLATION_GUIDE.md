@@ -1,6 +1,6 @@
 # POS – Installation and upgrade guide (Windows)
 
-This archive contains the full v1.6.4 source. It does not contain a prebuilt installer.
+This archive contains the full v1.6.5 source. It does not contain a prebuilt installer.
 
 ## Upgrade an existing installation
 
@@ -26,7 +26,7 @@ npm run test:all
 npm run dist:win
 ```
 
-Find the installer in `dist\POS-Setup-1.6.4.exe`. An unsigned installer may prompt a Windows warning; verify its source before running it.
+Find the installer in `dist\POS-Setup-1.6.5.exe`. An unsigned installer may prompt a Windows warning; verify its source before running it.
 
 To start directly from the source, use `npm start` after installing dependencies. The asset build is automatic. GitHub Actions can also build the Windows installer. Additional platforms are not validated by this release.
 
@@ -37,6 +37,10 @@ To start directly from the source, use `npm start` after installing dependencies
 3. Set a distinct local till number for each device. Save Settings.
 4. Open **Users** and add individual staff accounts with the required permissions.
 5. Add product categories and stock, check expiry dates, and test receipts with the intended printer.
+
+## New checkout payment methods
+
+Cash remains available. Select **M-PESA** for a customer payment received in your merchant account; the sale total is filled automatically. Confirm only after checking that the correct funds were received. An optional M-PESA receipt code may be recorded for reconciliation. POS does not send an STK prompt, verify receipt codes with a provider, or send a refund. Existing Card sales stay in history with their original payment method.
 
 ## Multiple tills
 

@@ -37,7 +37,7 @@ let holdOrder = 0;
 let vat = 0;
 let perms = null;
 let deleteId = 0;
-let paymentType = 0;
+const paymentMethods = window.POSPaymentMethods;
 let receipt = "";
 let totalVat = 0;
 let subTotal = 0;
@@ -802,12 +802,23 @@ if (!auth?.token || !user || user._id == null) {
     $("#customer,#refNumber").on("change input",saveDraft);
     $.fn.submitDueOrder = function (status) {
       if (checkoutPending || !restoreDraft || !cart.length || !settings) return;
-      if (status === 1 && (Number($("#payment").val().replace(/,/g,"")) < Number(orderTotal) || !Number.isFinite(Number($("#payment").val().replace(/,/g,""))))) {
-        notiflix.Notify.failure("Payment must cover the sale total."); return;
+      const selected = $("#paymentModel [data-payment-method].active").attr("data-payment-method");
+      const type = status === 1 ? selected : "";
+      let paymentReference = "";
+      if (status === 1) {
+        const input = $("#payment").val().replace(/,/g,""), amount = Number(input);
+        if (!paymentMethods.isSupported(type)) { notiflix.Notify.failure("Select Cash or M-PESA."); return; }
+        if (!input || !Number.isFinite(amount) || amount < Number(orderTotal)) {
+          notiflix.Notify.failure("Payment must cover the sale total."); return;
+        }
+        if (type === paymentMethods.MPESA) {
+          if (amount !== Number(orderTotal)) { notiflix.Notify.failure("M-PESA amount must equal the sale total."); return; }
+          try { paymentReference=paymentMethods.normalizeReference($("#paymentInfo").val()); }
+          catch (error) { notiflix.Notify.failure(error.message); return; }
+        }
       }
       let items = "";
       let payment = 0;
-      paymentType = $('.list-group-item.active').data('payment-type');
       cart.forEach((item) => {
     items += `<tr><td>${DOMPurify.sanitize(item.product_name)}</td><td>${
       DOMPurify.sanitize(item.quantity)
@@ -828,16 +839,7 @@ if (!auth?.token || !user || user._id == null) {
         $("#change").text() == "" ? "" : parseFloat(changeAmount).toFixed(2);
       let refNumber = $("#refNumber").val();
       let orderNumber = holdOrder;
-      let type = "";
       let tax_row = "";
-      switch (paymentType) {
-        case 1:
-          type = "Cash";
-          break;
-        case 3:
-          type = "Card";
-          break;
-      }
 
       if (paid != "") {
         payment = `<tr>
@@ -1000,7 +1002,7 @@ if (!auth?.token || !user || user._id == null) {
         items: cart,
         date: currentTime,
         payment_type: type,
-        payment_info: $("#paymentInfo").val(),
+        payment_info: paymentReference,
         total: orderTotal,
         paid: paid,
         change: change,
@@ -1289,7 +1291,7 @@ if (!auth?.token || !user || user._id == null) {
 
     $("#confirmPayment").hide();
 
-    $("#cardInfo").hide();
+    $("#mpesaInfo").hide();
 
     $("#paymentModel").on("show.bs.modal",()=>{$("#payment,#paymentText,#paymentInfo").val("");$("#cash").trigger("click");$("#confirmPayment").hide()});
     $("#payment").on("input", function () {
@@ -1975,7 +1977,7 @@ function loadTransactions() {
         <td>${clean(t.order)}</td><td class="nobr">${moment(t.date).format("DD-MMM-YYYY HH:mm:ss")}</td>
         <td>${format(t.total)}</td><td>${t.paid === "" || t.paid == null ? "" : format(t.paid)}</td>
         <td>${t.change === "" || t.change == null ? "" : format(Math.abs(Number(t.change)))}</td>
-        <td>${clean(t.payment_type)}</td><td>${clean(t.till)}</td><td>${clean(t.user)}</td>
+        <td>${clean(t.payment_type)}${t.payment_type===paymentMethods.MPESA&&t.payment_info?' <small class="text-muted">'+clean(t.payment_info)+'</small>':''}</td><td>${clean(t.till)}</td><td>${clean(t.user)}</td>
         <td><button onClick="$(this).viewTransaction(${i})" class="btn btn-info"><i class="fa fa-search-plus"></i></button></td></tr>`).join(""));
     $("#transactionList").DataTable({order:[[1,"desc"]],autoWidth:false,info:true,ordering:true,paging:true,dom:"Bfrtip",buttons:["csv","excel","pdf"],language:{emptyTable:"No transactions within the selected criteria."}});
     // Keep selectors stable even when current filters return no results.
@@ -2009,7 +2011,7 @@ function makeReceipt(tx){
  const logo=imageURL(r.img),lines=(tx.items||tx.products||[]).map(i=>'<tr><td>'+safe(plain(i.product_name||i.name))+'</td><td>'+safe(i.quantity)+'</td><td class="text-right">'+fmt(i.price)+'</td></tr>').join("");
  const old=!tx.receipt_settings,gross=old?Number(tx.subtotal||0)+Number(tx.discount||0):Number(tx.subtotal||0);
  const row=(label,value)=>'<tr><td>'+label+'</td><td></td><td class="text-right">'+value+'</td></tr>';
- const html='<div style="font-size:12px"><p style="text-align:center">'+(logo?'<img src="'+safe(logo)+'" style="max-width:50px"><br>':'')+'<strong>'+safe(plain(r.store))+'</strong><br>'+safe(plain(r.address_one))+'<br>'+safe(plain(r.address_two))+'<br>'+safe(plain(r.contact))+'</p><hr><p>'+(tx.kind==='refund'?'REFUND of '+safe(tx.refund_order):'Invoice: '+safe(tx.order))+'<br>Ref: '+safe(tx.ref_number||tx.order)+'<br>Customer: '+safe(tx.customer?.name||'Walk in customer')+'<br>Cashier: '+safe(tx.user)+'<br>Date: '+moment(tx.date).format('DD MMM YYYY HH:mm:ss')+(old?'<br>Legacy receipt: current store settings used where no snapshot exists.':'')+'</p><table width="100%"><thead><tr><th>Item</th><th>Qty</th><th>Unit price</th></tr></thead><tbody>'+lines+row('Subtotal',fmt(gross))+row('Discount',fmt(tx.discount))+row('VAT',fmt(tx.tax))+row('<b>Total</b>','<b>'+fmt(tx.total)+'</b>')+row('Paid',tx.paid===''?'':fmt(tx.paid))+row('Change',tx.change===''?'':fmt(tx.change))+row('Method',safe(tx.payment_type))+'</tbody></table><hr><p>'+safe(plain(r.footer))+'</p></div>';
+ const html='<div style="font-size:12px"><p style="text-align:center">'+(logo?'<img src="'+safe(logo)+'" style="max-width:50px"><br>':'')+'<strong>'+safe(plain(r.store))+'</strong><br>'+safe(plain(r.address_one))+'<br>'+safe(plain(r.address_two))+'<br>'+safe(plain(r.contact))+'</p><hr><p>'+(tx.kind==='refund'?'REFUND of '+safe(tx.refund_order):'Invoice: '+safe(tx.order))+'<br>Ref: '+safe(tx.ref_number||tx.order)+'<br>Customer: '+safe(tx.customer?.name||'Walk in customer')+'<br>Cashier: '+safe(tx.user)+'<br>Date: '+moment(tx.date).format('DD MMM YYYY HH:mm:ss')+(old?'<br>Legacy receipt: current store settings used where no snapshot exists.':'')+'</p><table width="100%"><thead><tr><th>Item</th><th>Qty</th><th>Unit price</th></tr></thead><tbody>'+lines+row('Subtotal',fmt(gross))+row('Discount',fmt(tx.discount))+row('VAT',fmt(tx.tax))+row('<b>Total</b>','<b>'+fmt(tx.total)+'</b>')+row('Paid',tx.paid===''?'':fmt(tx.paid))+row('Change',tx.change===''?'':fmt(tx.change))+row('Method',safe(tx.payment_type))+(tx.payment_type===paymentMethods.MPESA&&tx.payment_info?row('M-PESA receipt code',safe(tx.payment_info)):'')+'</tbody></table><hr><p>'+safe(plain(r.footer))+'</p></div>';
  return DOMPurify.sanitize(html,{ALLOW_UNKNOWN_PROTOCOLS:true});
 }
 $.fn.viewTransaction=function(index){

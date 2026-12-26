@@ -1,3 +1,11 @@
+# v1.6.5 — Cash and M-PESA
+
+- Replace Card with M-PESA in new checkout and held-order completion; keep Cash and preserve all historic payment methods.
+- Fill the exact sale amount for M-PESA; hide the cash keypad and clear the tender if switching back to Cash.
+- Optional non-sensitive M-PESA receipt code, normalized and validated in UI and API, visible in receipts and the sales ledger.
+- Manual recording only; no payment initiation, provider verification, automatic refund or duplicate-payment verification with a payment provider.
+- Extend regression coverage for exact tender, historic Card records, receipts, discounts, stock, ledger, Insights and Link replication.
+
 # v1.6.4 — POS-only source cleanup
 
 - Retain only POS Windows build, regression test and release workflows.

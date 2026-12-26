@@ -28,7 +28,7 @@ Tests: `npm run test:link` (two real instances, 14 checks).
 
 ## Releasing (GitHub Actions)
 ```
-git tag v1.6.4
-git push origin v1.6.4
+git tag v1.6.5
+git push origin v1.6.5
 ```
 `.github/workflows/release.yml` runs the complete regression suite, builds the Windows installer (`POS-Setup-<version>.exe`) and publishes it on the repository's **Releases** page. You can also start it by hand from the Actions tab. The installer is unsigned, so Windows SmartScreen will warn on first launch.

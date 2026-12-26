@@ -377,10 +377,10 @@
                         <div class="row">
                             <div class="col-md-4">
                                 <div class="list-group">
-                                    <a href="javascript:void(0)" data-payment-method="Cash" data-payment-type="1" id="cash" class="list-group-item active">
+                                    <a href="javascript:void(0)" data-payment-method="Cash" id="cash" class="list-group-item active">
                                         Cash
                                     </a>
-                                    <a href="javascript:void(0)" data-payment-method="Card" data-payment-type="3" id="card" class="list-group-item">Card</a>
+                                    <a href="javascript:void(0)" data-payment-method="M-PESA" id="mpesa" class="list-group-item">M-PESA</a>
                                 </div>
                             </div>
                             <div class="col-md-8">
@@ -395,7 +395,7 @@
                                     <input type="hidden" class="form-control" id="payment" aria-describedby="basic-addon3">
                                 </div>
                                 <hr>
-                                <div class="row">
+                                <div class="row" id="payment-keypad">
                                     <div class="col-md-9">
                                         <div class="row">
                                             <div class="col-md-3">
@@ -454,9 +454,13 @@
                                     </div>
                                 </div>
                                 <br>
-                                <div class="input-group" id="cardInfo">
-                                    <span class="input-group-addon" id="basic-addon3">Card Info </span>
-                                    <input type="text" class="form-control" id="paymentInfo" maxlength="100" autocomplete="off" aria-describedby="basic-addon3">
+                                <div id="mpesaInfo" style="display:none">
+                                    <div class="form-group">
+                                        <label for="paymentInfo">M-PESA receipt code (optional)</label>
+                                        <input type="text" class="form-control" id="paymentInfo" maxlength="32" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-describedby="mpesa-help mpesa-reference-error">
+                                        <p class="help-block text-danger" id="mpesa-reference-error" role="alert" style="display:none">Enter only the receipt code, using letters and numbers.</p>
+                                    </div>
+                                    <p class="help-block" id="mpesa-help">Verify the payment in your merchant M-PESA account before confirming. POS records it manually; no payment request is sent.</p>
                                 </div>
                             </div>
                         </div>

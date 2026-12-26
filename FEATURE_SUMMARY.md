@@ -1,4 +1,4 @@
-# POS v1.6.4 – Feature Summary
+# POS v1.6.5 – Feature Summary
 
 A complete overview of every capability in the current release.
 
@@ -11,7 +11,7 @@ A complete overview of every capability in the current release.
 | Barcode scanning | Scan product barcodes to add items to the cart instantly |
 | Product search | Search by name or barcode from the POS screen |
 | Cart management | Add, remove, and adjust quantities before checkout |
-| Multiple payment methods | Cash and manual card recording, optional non-sensitive payment reference |
+| Multiple payment methods | Cash and manual M-PESA recording, exact amount and optional M-PESA receipt code |
 | Change calculation | Automatic change display for cash payments |
 | Hold orders | Park an open order and resume it later |
 | Open tabs | Maintain running tabs for customers |

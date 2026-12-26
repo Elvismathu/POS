@@ -1,7 +1,7 @@
 'use strict';
 const app=require('express')(),db=require('./db'),Inventory=require('./inventory'),auth=require('./auth'),report=require('../shared/sales-report');
 const {wrap,fail,text,money,number,byId,freshId,expired,locked}=require('./common');
-const crypto=require('crypto');
+const crypto=require('crypto'),payments=require('../shared/payment-methods');
 app.use(require('body-parser').json());
 const validToken=t=>typeof t==='string'&&/^[A-Za-z0-9_-]{8,128}$/.test(t);
 const fromCents=n=>(n/100).toFixed(2);
@@ -48,8 +48,8 @@ async function build(req,old){
  let paid=0,change=0,payment_type='';
  if(status===1){
    paid=money(b.paid,'payment');if(paid<total)fail(400,'Payment does not cover total.');
-   payment_type=b.payment_type;if(!['Cash','Card'].includes(payment_type))fail(400,'Select Cash or Card.');
-   if(payment_type==='Card'&&paid!==total)fail(400,'Card amount must equal total.');change=paid-total;
+   payment_type=b.payment_type;if(!payments.isSupported(payment_type))fail(400,'Select Cash or M-PESA.');
+   if(payment_type===payments.MPESA&&paid!==total)fail(400,'M-PESA amount must equal total.');change=paid-total;
  }
  let customer=0,ref_number=text(b.ref_number,'reference',120);
  if(b.customer!==0&&b.customer!=='0'&&b.customer!=null){
@@ -59,9 +59,11 @@ async function build(req,old){
  if(status===0&&!ref_number&&!customer)fail(400,'Choose a customer or enter a reference before holding the order.');
  const till=Number(require('../sync/context').get().data.till)||1;
  if(number(b.till??till,'till',{min:1,max:9999,integer:true})!==till)fail(409,'Till configuration changed. Refresh POS.');
- // Payment reference only. Reject plausible full card PANs; never accept PIN/CVV data.
- const payment_info=status===1&&payment_type==='Card'?text(b.payment_info,'payment reference',100):'';
- if(payment_info&&/(?:\d[ -]?){13,19}/.test(payment_info))fail(400,'Enter a non-sensitive payment reference, never a card number.');
+ // A receipt code is optional; this records a manually verified payment only.
+ let payment_info='';
+ if(status===1&&payment_type===payments.MPESA){
+   try{payment_info=payments.normalizeReference(b.payment_info)}catch(e){fail(400,e.message)}
+ }
  return {_id:old?old._id:Number(b._id),order:old?.order??Number(b._id),checkout_token:b.checkout_token,status,date:new Date(Date.now()).toISOString(),items,
   subtotal:fromCents(gross),netSubtotal:fromCents(net),discount:fromCents(discount),tax:fromCents(tax),total:fromCents(total),paid:status===1?fromCents(paid):'',change:status===1?fromCents(change):'',
   ref_number,customer,till,user_id:u._id,user:u.fullname,payment_type,payment_info,order_type:1,receipt_settings};
